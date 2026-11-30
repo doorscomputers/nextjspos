@@ -1,3 +1,10 @@
+# Mobile count: counts from earlier days are locked (2026-11-28)
+
+- [x] Rule isPastDayCount (Philippine day) in src/lib/mobileCountRules.ts + 2 tests (9/9 pass).
+- [x] Sync refuses edit/delete of a line or unknown item counted on an earlier PH day ("Counted on an earlier day: locked. Add a new count instead."). Unchanged re-uploads still accepted. New counts always allowed.
+- [x] Phone: Edit/Delete hidden on earlier-day lines (lock note shown); unknown item delete blocked.
+- [x] Build OK, APK rebuilt.
+
 # Mobile count: add more after Submit + Counted report on the phone (2026-11-28)
 
 - [x] Join route: a SUBMITTED (not yet approving/approved) count can be reopened -> status open, submittedAt/By cleared. Row lock + approve's atomic claim keep it race-safe.
