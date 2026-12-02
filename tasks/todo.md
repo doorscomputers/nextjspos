@@ -509,3 +509,51 @@ replaying the trace against the route line by line. No product code is changed i
   Hand-off test: a scratch break in `src/app/api/payments/route.ts` was caught by verify-money, then reverted.
 - Serials not modelled (0 serial rows in production). No product code changed. Production SQL was read-only.
 - Follow-up check (2026-11-24, read-only): G8 has not happened since 27 Jan 2026 (0 double Z readings in 1,072 shifts, Feb-Nov). In Jan-Nov 2026, Z equals running totals. No overlapping open shifts since June. Only Main Store's old +3 Z counter and +PHP 1,053,842 remain to correct (with the accountant). The code race is still open.
+
+---
+
+# Physical Count: multi-day recount double-add, stuck sessions, explain differences (2026-12-03)
+
+## What I found (read-only check of production data)
+- Rule today: item total = SUM of all its lines in the session (meant for one item in several spots).
+  The phone shows "Already counted X / Total now X+Y", but it still adds.
+- F1 (the owner's worry) Recount on a later day ADDS to the earlier count. Worse: lines from an earlier day are locked
+  (no edit/delete), so a counter who sees yesterday's count was wrong can only ADD another line, which doubles it.
+  HAPPENED: session #1 Tuguegarao, 2 items (GAMDIAS M1-1203 BLACK ARGB and WHITE ARGB), 1 on Nov 29 + 1 on Nov 30 = 2 (system 2).
+  Can't tell from data if that is 2 real units or the same unit counted twice -> ask the branch.
+- F2 Multi-day counts mix days: total = lines from different days, system qty = snapshot of the LAST line only.
+  If the item sold between the two days, the difference is wrong.
+- F3 Sessions never end. #1 open since Nov 28 (6 days). #2 counted over 5 days (Nov 28 - Dec 2).
+  No expiry, no reminder, no admin Cancel / Close.
+- F4 One counter blocks everyone: Submit needs EVERY counter to tap "Done Counting". In #1, Sampol Sampul joined,
+  counted 1 line on Nov 28, never tapped Done -> nobody can submit #1. No web way to fix. The branch also
+  can't start a new count while #1 is active (one active count per branch).
+- F5 Web review: the summary cards are not clickable, and "moved" / a difference has no explanation of where it came from.
+- F6 (found while building the Why panel) An EDITED count keeps the system qty of its FIRST count time.
+  HAPPENED: session #2 ASUS E1504TA: counted 8 at 11:29 (system 8), edited 8 -> 7 at 15:39 because a unit left,
+  transfer out -1 posted at 15:40. Review shows -1 (-P26,346) but real stock is right (7). Approving would make it 6.
+  -> Do NOT approve that item. Fix idea (owner OK needed): an edit re-takes the system qty at the edit time.
+- Session #2: no item counted twice; only difference is the false -1 above. #3 Bambang: same-day, fine.
+
+## Plan (each step small; server first, phone wording later)
+- [ ] 1. Recount REPLACES an earlier-day count (server, sync route): when a new line for an item arrives and the
+         same item has lines from an EARLIER Philippine day in this session, those older lines are marked deleted
+         (kept in Edit history as "replaced by recount on <day>"). Same-day lines still add up (several spots).
+         Phone already mirrors the server after each sync, so totals fix themselves.  [needs owner OK: Option A]
+- [ ] 2. Web: admin actions on an open/sent-back count: "Mark all done & submit for review" and "Cancel count"
+         (needs physical count approve permission, reason required, audit log). Frees the branch.
+- [ ] 3. List page: red "Open N days" badge when a count is open more than 1 day.
+- [x] 4. Review page: summary cards clickable (Items with a difference -> filter grid to those rows).
+- [x] 5. Review page: click a row -> side panel "Why": every line (who, when, spot, qty), system at count,
+         edits, and for "moved": the stock movements after the count (date, type, qty, reference), in plain words.
+- [ ] 5b. Edited count re-takes the system qty at edit time (F6).  [needs owner OK]
+- [ ] 6. Phone app (next APK build): confirm pop-up says "Counted on Nov 29: 1. This new count REPLACES it"
+         instead of "Total now". Rules screen text.
+- [ ] 7. Type-check + build, test on a copy, commit + push.
+
+## Rules for counters (to send)
+- Finish a branch count the same day if you can. Submit at the end of the day.
+- Several spots of one item: count all spots on the SAME day (they add up).
+- Wrong count today: edit or delete it today (tap the item -> edit).
+- Recount on another day: just count again; the new count replaces the old one (after step 1).
+- Everyone who joined must tap "Done Counting"; then one person taps Submit.

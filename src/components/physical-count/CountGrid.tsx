@@ -49,6 +49,8 @@ type Props = {
   selectable?: boolean
   selectedKeys?: any[]
   onSelectionChange?: (keys: any[]) => void
+  /** Row click (not the checkbox cell): e.g. open a details panel. Shows a pointer cursor. */
+  onRowClick?: (row: any) => void
   emptyText?: string
 }
 
@@ -61,7 +63,7 @@ const escapeHtml = (s: string) =>
  * and Excel / PDF / Print of all rows.
  */
 export function CountGrid(props: Props) {
-  const { title, fileName, data, keyExpr, columns, totals = [], loading, selectable, selectedKeys, onSelectionChange, emptyText } = props
+  const { title, fileName, data, keyExpr, columns, totals = [], loading, selectable, selectedKeys, onSelectionChange, onRowClick, emptyText } = props
   const gridRef = useRef<DataGridRef>(null)
   const pager = useDataGridPager(25)
   const top = useDataGridTopScrollbar()
@@ -170,6 +172,8 @@ export function CountGrid(props: Props) {
         columnAutoWidth
         noDataText={emptyText ?? 'Nothing to show'}
         onContentReady={onContentReady}
+        onCellClick={onRowClick ? e => { if (e.rowType === 'data' && e.column?.type !== 'selection') onRowClick(e.data) } : undefined}
+        onRowPrepared={onRowClick ? e => { if (e.rowType === 'data') e.rowElement.style.cursor = 'pointer' } : undefined}
         selectedRowKeys={selectable ? selectedKeys : undefined}
         onSelectionChanged={
           selectable && onSelectionChange

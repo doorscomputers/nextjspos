@@ -25,6 +25,7 @@ import {
 } from '@/components/ui/dialog'
 import { CountGrid } from '@/components/physical-count/CountGrid'
 import { CountStatusBadge } from '@/components/physical-count/CountStatusBadge'
+import { CountItemWhyDialog } from '@/components/physical-count/CountItemWhyDialog'
 
 type Item = {
   variationId: number
@@ -60,6 +61,7 @@ type Review = {
 }
 
 type Tab = 'counted' | 'notCounted' | 'unknown' | 'edits'
+type View = 'all' | 'diff' | 'moved'
 
 const peso = (n: number) =>
   `${n < 0 ? '−' : n > 0 ? '+' : ''}₱${Math.abs(n).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
@@ -89,6 +91,8 @@ export default function PhysicalCountSessionPage() {
   const [sendBackOpen, setSendBackOpen] = useState(false)
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
+  const [view, setView] = useState<View>('all')
+  const [why, setWhy] = useState<Item | null>(null)
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -116,6 +120,12 @@ export default function PhysicalCountSessionPage() {
   const s = data?.session
   const items = data?.items ?? []
   const withDiff = useMemo(() => items.filter(i => i.difference !== 0), [items])
+  const moved = useMemo(() => items.filter(i => i.movedAfterCount), [items])
+  const shown = view === 'diff' ? withDiff : view === 'moved' ? moved : items
+  const showView = (v: View) => {
+    setView(v)
+    setTab('counted')
+  }
   const myId = Number((user as any)?.id)
   const iCounted = !!s?.counters.some(c => c.userId === myId)
   const reviewable = s && (s.status === 'submitted' || s.status === 'approving')
@@ -226,16 +236,29 @@ export default function PhysicalCountSessionPage() {
       {/* Summary cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
         {[
-          { label: 'Items counted', value: items.length.toLocaleString(), tone: 'text-gray-900 dark:text-gray-100' },
-          { label: 'Items with a difference', value: withDiff.length.toLocaleString(), tone: 'text-amber-700 dark:text-amber-400' },
-          { label: 'Units +/−', value: `+${qty(allImpact.added)} / −${qty(allImpact.removed)}`, tone: 'text-gray-900 dark:text-gray-100' },
-          { label: 'Value impact (at cost)', value: peso(allImpact.value), tone: allImpact.value < 0 ? 'text-red-700 dark:text-red-400' : 'text-green-700 dark:text-green-400' },
-        ].map(c => (
-          <div key={c.label} className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-            <div className="text-xs font-medium uppercase tracking-wide text-gray-600 dark:text-gray-400">{c.label}</div>
-            <div className={`mt-1 text-lg sm:text-xl font-bold ${c.tone}`}>{c.value}</div>
-          </div>
-        ))}
+          { label: 'Items counted', value: items.length.toLocaleString(), tone: 'text-gray-900 dark:text-gray-100', v: 'all' as View },
+          { label: 'Items with a difference', value: withDiff.length.toLocaleString(), tone: 'text-amber-700 dark:text-amber-400', v: 'diff' as View },
+          { label: 'Units +/−', value: `+${qty(allImpact.added)} / −${qty(allImpact.removed)}`, tone: 'text-gray-900 dark:text-gray-100', v: 'diff' as View },
+          { label: 'Value impact (at cost)', value: peso(allImpact.value), tone: allImpact.value < 0 ? 'text-red-700 dark:text-red-400' : 'text-green-700 dark:text-green-400', v: 'diff' as View },
+        ].map(c => {
+          const on = tab === 'counted' && view === c.v
+          return (
+            <button
+              key={c.label}
+              type="button"
+              onClick={() => showView(c.v)}
+              title={c.v === 'all' ? 'Show all counted items' : 'Show only the items with a difference'}
+              className={
+                'text-left rounded-xl border bg-white p-4 shadow-sm transition hover:border-teal-500 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 dark:bg-gray-800 ' +
+                (on ? 'border-teal-600 ring-1 ring-teal-600 dark:border-teal-500' : 'border-gray-200 dark:border-gray-700')
+              }
+            >
+              <div className="text-xs font-medium uppercase tracking-wide text-gray-600 dark:text-gray-400">{c.label}</div>
+              <div className={`mt-1 text-lg sm:text-xl font-bold ${c.tone}`}>{c.value}</div>
+              <div className="mt-0.5 text-xs text-teal-700 dark:text-teal-400">{c.v === 'all' ? 'Show all ›' : 'Show these items ›'}</div>
+            </button>
+          )
+        })}
       </div>
 
       {/* Actions */}
@@ -289,15 +312,47 @@ export default function PhysicalCountSessionPage() {
       </div>
 
       {tab === 'counted' && (
+        <div className="flex flex-wrap items-center gap-2 bg-white dark:bg-gray-800 border-x border-gray-200 dark:border-gray-700 px-4 py-2">
+          <span className="text-sm text-gray-700 dark:text-gray-300">Show:</span>
+          {([
+            { v: 'all', label: 'All', n: items.length },
+            { v: 'diff', label: 'With a difference', n: withDiff.length },
+            { v: 'moved', label: 'Stock moved after count', n: moved.length },
+          ] as { v: View; label: string; n: number }[]).map(f => (
+            <button
+              key={f.v}
+              type="button"
+              onClick={() => setView(f.v)}
+              aria-pressed={view === f.v}
+              className={
+                'rounded-full border px-3 py-1 text-sm font-medium transition-colors ' +
+                (view === f.v
+                  ? 'border-teal-700 bg-teal-700 text-white dark:border-teal-500 dark:bg-teal-600'
+                  : 'border-gray-300 bg-white text-gray-800 hover:border-teal-500 hover:bg-teal-50 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-700')
+              }
+            >
+              {f.label} ({f.n})
+            </button>
+          ))}
+          <span className="ml-auto text-xs text-gray-600 dark:text-gray-400">Click any row to see why it has these numbers.</span>
+        </div>
+      )}
+
+      {tab === 'counted' && (
         <CountGrid
           title={`Count Session #${id} - ${s?.locationName ?? ''} - Counted`}
           fileName={`count_session_${id}_counted`}
-          data={items}
+          data={shown}
           keyExpr="variationId"
           loading={loading}
           selectable={!!reviewable && canApprove && !iCounted}
           selectedKeys={selected}
-          onSelectionChange={keys => setSelected(keys.filter(k => withDiff.some(i => i.variationId === k)))}
+          onSelectionChange={keys => {
+            // Keep ticks on rows hidden by the Show filter; only rows on screen can change.
+            const onScreen = new Set(shown.map(i => i.variationId))
+            setSelected(prev => [...new Set([...prev.filter(k => !onScreen.has(k)), ...keys])].filter(k => withDiff.some(i => i.variationId === k)))
+          }}
+          onRowClick={row => setWhy(row as Item)}
           emptyText="No items counted."
           columns={[
             { dataField: 'productName', caption: 'Product', cellRender: ({ data: r }) => productLabel(r), printValue: productLabel },
@@ -421,6 +476,8 @@ export default function PhysicalCountSessionPage() {
           totals={[{ column: 'editedAt', summaryType: 'count', displayFormat: '{0} edits' }]}
         />
       )}
+
+      <CountItemWhyDialog sessionId={id} item={why} onClose={() => setWhy(null)} />
 
       {/* Approve confirmation */}
       <Dialog open={confirm !== null} onOpenChange={o => !o && !busy && setConfirm(null)}>

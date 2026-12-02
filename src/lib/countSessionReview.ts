@@ -188,6 +188,80 @@ export async function getSessionReview(sessionId: number, businessId: number) {
 }
 
 /**
+ * "Why" panel of one counted item: every line (deleted ones too, with their edits),
+ * the stock movements at the branch since the item's first count, and the stock now.
+ * Read-only. Caller checks the user's branch access with the returned locationId.
+ */
+export async function getCountItemDetail(sessionId: number, businessId: number, variationId: number) {
+  const session = await prisma.countSession.findFirst({
+    where: { id: sessionId, businessId },
+    select: { id: true, locationId: true, status: true },
+  })
+  if (!session) return null
+
+  const lines = await prisma.countLine.findMany({
+    where: { sessionId, productVariationId: variationId },
+    include: { edits: { orderBy: { editedAt: 'asc' } } },
+    orderBy: [{ countedAt: 'asc' }, { createdAt: 'asc' }],
+  })
+  if (lines.length === 0) return null
+
+  const firstAt = lines[0].countedAt
+  const [movements, now, correction] = await Promise.all([
+    prisma.stockTransaction.findMany({
+      where: { productVariationId: variationId, locationId: session.locationId, createdAt: { gt: firstAt } },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+      take: 200,
+      select: {
+        id: true, type: true, quantity: true, balanceQty: true, referenceType: true, referenceId: true, notes: true, createdAt: true,
+        createdByUser: { select: { firstName: true, lastName: true, username: true } },
+      },
+    }),
+    prisma.variationLocationDetails.findUnique({
+      where: { productVariationId_locationId: { productVariationId: variationId, locationId: session.locationId } },
+      select: { qtyAvailable: true },
+    }),
+    prisma.inventoryCorrection.findFirst({
+      where: { countSessionId: sessionId, productVariationId: variationId },
+      select: { difference: true, approvedAt: true },
+    }),
+  ])
+
+  return {
+    locationId: session.locationId,
+    lines: lines.map(l => ({
+      id: l.id,
+      qty: Number(l.qty),
+      spot: l.spot,
+      countedByName: l.countedByName,
+      countedAt: l.countedAt,
+      systemQtyAtCount: Number(l.systemQtyAtCount),
+      deleted: l.deletedAt !== null,
+      edits: l.edits.map(e => ({
+        oldQty: Number(e.oldQty),
+        newQty: e.newQty === null ? null : Number(e.newQty),
+        editedByName: e.editedByName,
+        editedAt: e.editedAt,
+      })),
+    })),
+    movements: movements.map(m => ({
+      id: m.id,
+      type: m.type,
+      quantity: Number(m.quantity),
+      balanceQty: Number(m.balanceQty),
+      referenceType: m.referenceType,
+      referenceId: m.referenceId,
+      notes: m.notes,
+      createdAt: m.createdAt,
+      byName: [m.createdByUser.firstName, m.createdByUser.lastName].filter(Boolean).join(' ') || m.createdByUser.username,
+    })),
+    movementsCapped: movements.length === 200,
+    systemNow: Number(now?.qtyAvailable ?? 0),
+    posted: correction ? { difference: Number(correction.difference), approvedAt: correction.approvedAt } : null,
+  }
+}
+
+/**
  * Posts the selected items of a submitted session.
  * - Claim: submitted|approving → approving (one approval run at a time in practice).
  * - Each item: its own transaction = InventoryCorrection (unique per session+item, so an
