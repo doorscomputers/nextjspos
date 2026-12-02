@@ -1,11 +1,12 @@
 import { NextResponse } from 'next/server'
 import { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/prisma.simple'
-import { MobileError, getOwnSession, lockSession, mobileRoute, stockAsOf } from '@/lib/mobileCount'
-import { correctCountTime, isPastDayCount, isValidCountQty } from '@/lib/mobileCountRules'
+import { MobileError, closePastDayCounts, getOwnSession, lockSession, mobileRoute, stockAsOf } from '@/lib/mobileCount'
+import { correctCountTime, isPastDayCount, isValidCountQty, phDay } from '@/lib/mobileCountRules'
 
 const MAX_ITEMS = 500
-const PAST_DAY = 'Counted on an earlier day: locked. Add a new count instead.'
+const PAST_DAY = "Counted on an earlier day: locked. Count it again in today's count."
+const AFTER_CLOSE = "That day's count is closed. Count it again in today's count."
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 type InLine = { id: string; variationId: number; qty: number; spot?: string | null; countedAt: string; deleted?: boolean }
@@ -16,6 +17,9 @@ type InUnknown = { id: string; scannedCode?: string | null; description: string;
  * POST /api/mobile/count/sync — uploads the phone queue (see API contract).
  * Idempotent: rows are keyed by the phone UUID, so a retried upload never duplicates.
  * Runs under a row lock on the session so it cannot interleave with submit.
+ * One count per day: a past day's count that is waiting for approval still accepts NEW counts
+ * made on that day (a phone that was offline uploading late); nothing else.
+ * A changed qty is a recount NOW: the line gets the current time and the system qty of now.
  */
 export const POST = mobileRoute(async (req, me) => {
   const body = await req.json().catch(() => null)
@@ -30,12 +34,17 @@ export const POST = mobileRoute(async (req, me) => {
 
   const accepted: string[] = []
   const rejected: { id: string; error: string }[] = []
+  await closePastDayCounts({ businessId: me.businessId, locationId: me.locationId })
 
   await prisma.$transaction(
     async tx => {
       await lockSession(tx, sessionId)
       const session = await getOwnSession(tx, sessionId, me)
-      if (session.status !== 'open') {
+      const now = new Date()
+      const sessionDay = phDay(session.startedAt)
+      // Late upload: phone was offline; its counts of that day may still join that day's count.
+      const lateUpload = session.status === 'submitted' && isPastDayCount(session.startedAt, now)
+      if (session.status !== 'open' && !lateUpload) {
         throw new MobileError(409, 'This count is no longer open. Your unsent counts were kept on the phone.', {
           status: session.status,
         })
@@ -46,7 +55,6 @@ export const POST = mobileRoute(async (req, me) => {
       if (!joined) throw new MobileError(409, 'Join this count first.')
 
       // Phone clock protection: shift phone times by (server − phone) and keep them inside the session window.
-      const now = new Date()
       const correctTime = (iso: string) => correctCountTime(iso, deviceNow, now, session.startedAt)
 
       const variationIds = [...new Set(lines.map(l => Number(l.variationId)).filter(Number.isInteger))]
@@ -95,8 +103,21 @@ export const POST = mobileRoute(async (req, me) => {
 
         if (existing) {
           if (!existing.qty.equals(qty) || existing.deletedAt || existing.spot !== spot) {
-            await tx.countLine.update({ where: { id }, data: { qty, spot, deletedAt: null } })
-            if (!existing.qty.equals(qty) || existing.deletedAt) {
+            const recount = !existing.qty.equals(qty) || existing.deletedAt !== null
+            await tx.countLine.update({
+              where: { id },
+              data: {
+                qty,
+                spot,
+                deletedAt: null,
+                // A changed number is what is on the shelf NOW: compare it with the system qty of now,
+                // so a sale/transfer between the first count and the change is not counted twice.
+                ...(recount
+                  ? { countedAt: now, systemQtyAtCount: await stockAsOf(tx, existing.productVariationId, me.locationId, now) }
+                  : {}),
+              },
+            })
+            if (recount) {
               await tx.countLineEdit.create({
                 data: { lineId: id, oldQty: existing.deletedAt ? 0 : existing.qty, newQty: qty, editedBy: me.userId, editedByName: me.name },
               })
@@ -111,6 +132,7 @@ export const POST = mobileRoute(async (req, me) => {
         if (!productId) { rejected.push({ id, error: 'Product not found.' }); continue }
         const countedAt = correctTime(l.countedAt)
         if (!countedAt) { rejected.push({ id, error: 'Invalid countedAt.' }); continue }
+        if (phDay(countedAt) !== sessionDay) { rejected.push({ id, error: AFTER_CLOSE }); continue }
 
         await tx.countLine.create({
           data: {
@@ -167,6 +189,7 @@ export const POST = mobileRoute(async (req, me) => {
         } else {
           const countedAt = correctTime(u.countedAt)
           if (!countedAt) { rejected.push({ id, error: 'Invalid countedAt.' }); continue }
+          if (phDay(countedAt) !== sessionDay) { rejected.push({ id, error: AFTER_CLOSE }); continue }
           await tx.countUnknownItem.create({
             data: { id, sessionId, ...data, countedBy: me.userId, countedByName: me.name, countedAt },
           })
@@ -176,7 +199,7 @@ export const POST = mobileRoute(async (req, me) => {
       }
 
       // New counts after "Done Counting" mean this counter is counting again.
-      if (changed && joined.doneAt) {
+      if (changed && joined.doneAt && !lateUpload) {
         await tx.countSessionCounter.update({
           where: { sessionId_userId: { sessionId, userId: me.userId } },
           data: { doneAt: null },

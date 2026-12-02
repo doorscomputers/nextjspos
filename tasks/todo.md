@@ -557,3 +557,19 @@ replaying the trace against the route line by line. No product code is changed i
 - Wrong count today: edit or delete it today (tap the item -> edit).
 - Recount on another day: just count again; the new count replaces the old one (after step 1).
 - Everyone who joined must tap "Done Counting"; then one person taps Submit.
+
+## Owner decision (2026-12-03): "go" — one count per branch per day
+- [x] Count closes itself when its Philippine day ends (closePastDayCounts in src/lib/mobileCount.ts, run at the
+      start of every phone + web count request; no cron). With counts -> Waiting for approval (submittedBy NULL = auto);
+      nothing counted -> Cancelled. The branch is freed for today's count.
+- [x] Phone "current" / Start / Join use today's count only (activeLocationId). Joining an earlier day's count -> 409.
+- [x] Late upload: counts made on that day but sent the next morning still go into that day's count.
+- [x] Newest count wins: an item counted again in a LATER count of the same branch is "Replaced by #N" in the review
+      and is never posted from the older count (also at approval), so nothing is adjusted twice.
+- [x] Fix B: a changed count takes the system qty at the time of the change (sync route).
+- [x] Web: earlier day's count can't be sent back; "Close without changes" (approve with nothing selected) instead.
+      "Cancelled" status badge; "(closed automatically at the end of its day)" note.
+- [x] Rule Summary: docs/PHYSICAL_COUNT_RULES.md
+- [x] Proof: tsc clean (only the old file-saver-es typing note), unit tests 11/11, npm run build EXIT 0.
+      Read-only SQL: on first run #1 Tuguegarao -> Waiting for approval; #2, #3 unchanged (branches freed).
+- Not changed: phone app (works as is: on a new day it shows "Start new count"). Phone wording can follow later.

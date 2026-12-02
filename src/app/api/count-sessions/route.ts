@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma.simple'
 import { getCountWebUser } from '@/lib/countSessionAuth'
+import { closePastDayCounts } from '@/lib/mobileCount'
 
 export const dynamic = 'force-dynamic' // always per request (auth + live data)
 
@@ -10,6 +11,7 @@ export async function GET(request: NextRequest) {
     const auth = await getCountWebUser('view')
     if ('error' in auth) return auth.error
 
+    await closePastDayCounts({ businessId: auth.businessId }) // one count per day: past days show as closed
     const status = request.nextUrl.searchParams.get('status')
     const sessions = await prisma.countSession.findMany({
       where: {

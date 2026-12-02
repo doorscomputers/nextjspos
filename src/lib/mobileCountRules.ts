@@ -27,6 +27,11 @@ export function phDay(d: Date): string {
   return new Date(d.getTime() + 8 * 3600000).toISOString().slice(0, 10)
 }
 
+/** Philippine midnight that started the day of `now` (UTC+8). A count started before it belongs to an earlier day. */
+export function phTodayStart(now = new Date()): Date {
+  return new Date(`${phDay(now)}T00:00:00.000+08:00`)
+}
+
 /** Counts saved on an earlier Philippine day are locked: no edit or delete, only new counts. */
 export function isPastDayCount(countedAt: Date, now: Date): boolean {
   return phDay(countedAt) < phDay(now)

@@ -8,6 +8,7 @@ import { encode, decode } from 'next-auth/jwt'
 import { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/prisma.simple'
 import { PERMISSIONS } from '@/lib/rbac'
+import { phTodayStart } from '@/lib/mobileCountRules'
 
 type Tx = Prisma.TransactionClient
 
@@ -186,7 +187,37 @@ export async function stockAsOf(tx: Tx, variationId: number, locationId: number,
   return current?.qtyAvailable ?? new Prisma.Decimal(0)
 }
 
-export const ACTIVE_STATUSES = ['open', 'submitted', 'sent_back', 'approving']
+/**
+ * ONE COUNT PER BRANCH PER DAY. A branch's count belongs to the Philippine day it started.
+ * Once that day is over it is closed here, whatever its counters did:
+ *  - open / sent back with counts -> "submitted" (Waiting for approval), submittedBy = NULL (auto)
+ *  - open / sent back with nothing counted -> "cancelled"
+ *  - every past-day count frees the branch (activeLocationId = NULL) so today's count can start.
+ * Called at the start of every count request (phone and web), so no scheduled job is needed.
+ */
+export async function closePastDayCounts(where: { businessId: number; locationId?: number }) {
+  const stale = await prisma.countSession.findMany({
+    where: { ...where, activeLocationId: { not: null }, startedAt: { lt: phTodayStart() } },
+    select: { id: true },
+  })
+  for (const { id } of stale) {
+    await prisma.$transaction(async tx => {
+      await lockSession(tx, id)
+      const s = await tx.countSession.findUnique({ where: { id } })
+      if (!s || s.activeLocationId === null) return // already closed by another request
+      let data: Prisma.CountSessionUpdateInput = { activeLocationId: null }
+      if (s.status === 'open' || s.status === 'sent_back') {
+        const counted =
+          (await tx.countLine.count({ where: { sessionId: id, deletedAt: null } })) +
+          (await tx.countUnknownItem.count({ where: { sessionId: id, deletedAt: null } }))
+        data = counted > 0
+          ? { activeLocationId: null, status: 'submitted', submittedAt: new Date(), submittedBy: null }
+          : { activeLocationId: null, status: 'cancelled' }
+      }
+      await tx.countSession.update({ where: { id }, data })
+    })
+  }
+}
 
 /** Locks the session row for the rest of the transaction (sync vs submit race). */
 export async function lockSession(tx: Tx, sessionId: number) {

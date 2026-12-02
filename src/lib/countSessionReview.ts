@@ -19,8 +19,11 @@ export type ReviewItem = {
   unitCost: number
   value: number
   movedAfterCount: boolean
-  /** posted = adjustment made, matched = difference 0, skipped = left out at approval, pending = not approved yet */
-  result: 'pending' | 'posted' | 'matched' | 'skipped'
+  /** Later count (another day, same branch) that also counted this item: that newer count is used instead. */
+  replacedBy: number | null
+  /** posted = adjustment made, matched = difference 0, skipped = left out at approval, pending = not approved yet,
+   *  replaced = counted again in a later count, so this older count never changes stock */
+  result: 'pending' | 'posted' | 'matched' | 'skipped' | 'replaced'
 }
 
 /** Single products use a placeholder variation name; show nothing instead (same rule as the Excel export). */
@@ -70,6 +73,22 @@ async function loadItems(sessionId: number, locationId: number): Promise<ItemRow
     ORDER BY p.name, pv.name`
 }
 
+/**
+ * THE NEWEST COUNT OF AN ITEM WINS (one count per day). For each item of this count, the first LATER
+ * count at the same branch (not cancelled) that also counted it. Posting both would adjust the item twice.
+ */
+async function laterCounts(sessionId: number, businessId: number, locationId: number): Promise<Map<number, number>> {
+  const rows = await prisma.$queryRaw<{ variation_id: number; later_id: number }[]>`
+    SELECT cl.product_variation_id AS variation_id, MIN(s.id)::int AS later_id
+    FROM count_lines cl
+    JOIN count_sessions s ON s.id = cl.session_id
+    WHERE s.business_id = ${businessId} AND s.location_id = ${locationId} AND s.id > ${sessionId}
+      AND s.status <> 'cancelled' AND cl.deleted_at IS NULL
+      AND cl.product_variation_id IN (SELECT product_variation_id FROM count_lines WHERE session_id = ${sessionId})
+    GROUP BY cl.product_variation_id`
+  return new Map(rows.map(r => [r.variation_id, r.later_id]))
+}
+
 export async function getSessionReview(sessionId: number, businessId: number) {
   const session = await prisma.countSession.findFirst({
     where: { id: sessionId, businessId },
@@ -77,7 +96,7 @@ export async function getSessionReview(sessionId: number, businessId: number) {
   })
   if (!session) return null
 
-  const [rows, location, posted, unknownItems, edits] = await Promise.all([
+  const [rows, location, posted, unknownItems, edits, later] = await Promise.all([
     loadItems(sessionId, session.locationId),
     prisma.businessLocation.findUnique({ where: { id: session.locationId }, select: { name: true } }),
     prisma.inventoryCorrection.findMany({
@@ -90,6 +109,7 @@ export async function getSessionReview(sessionId: number, businessId: number) {
       include: { line: { select: { productVariationId: true, countedByName: true } } },
       orderBy: { editedAt: 'desc' },
     }),
+    laterCounts(sessionId, businessId, session.locationId),
   ])
   const postedSet = new Set(posted.map(p => p.productVariationId))
   const approved = session.status === 'approved'
@@ -112,13 +132,16 @@ export async function getSessionReview(sessionId: number, businessId: number) {
       unitCost,
       value: difference * unitCost,
       movedAfterCount: !approved && r.moved_after,
+      replacedBy: later.get(r.variation_id) ?? null,
       result: postedSet.has(r.variation_id)
         ? 'posted'
         : difference === 0
           ? 'matched'
-          : approved
-            ? 'skipped'
-            : 'pending',
+          : later.has(r.variation_id)
+            ? 'replaced'
+            : approved
+              ? 'skipped'
+              : 'pending',
     }
   })
 
@@ -160,6 +183,8 @@ export async function getSessionReview(sessionId: number, businessId: number) {
       startedByName: session.startedByName,
       startedAt: session.startedAt,
       submittedAt: session.submittedAt,
+      /** Closed automatically at the end of its day (not submitted by a counter). */
+      autoClosed: session.submittedAt !== null && session.submittedBy === null,
       approvedAt: session.approvedAt,
       approvedBy: session.approvedBy,
       sendBackNote: session.sendBackNote,
@@ -285,6 +310,7 @@ export async function approveCountSession(params: {
 
   const session = await prisma.countSession.findUniqueOrThrow({ where: { id: sessionId } })
   const rows = await loadItems(sessionId, session.locationId)
+  const later = await laterCounts(sessionId, businessId, session.locationId)
   const wanted = params.variationIds === 'all' ? null : new Set(params.variationIds)
 
   let posted = 0
@@ -296,6 +322,7 @@ export async function approveCountSession(params: {
   for (const r of rows) {
     const difference = new Prisma.Decimal(r.counted).minus(r.system_at_count)
     if (difference.isZero()) continue
+    if (later.has(r.variation_id)) continue // counted again later: the newer count is used (never post twice)
     if (wanted && !wanted.has(r.variation_id)) continue
     const diff = Number(difference)
 

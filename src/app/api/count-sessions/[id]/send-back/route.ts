@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma.simple'
 import { getCountWebUser } from '@/lib/countSessionAuth'
+import { isPastDayCount } from '@/lib/mobileCountRules'
 
 /** POST /api/count-sessions/:id/send-back  body: { note } — reopens a submitted count for recount. */
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -16,6 +17,13 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     const session = await prisma.countSession.findFirst({ where: { id: sessionId, businessId: auth.businessId } })
     if (!session || (auth.locationIds !== null && !auth.locationIds.includes(session.locationId))) {
       return NextResponse.json({ error: 'Count session not found' }, { status: 404 })
+    }
+    // One count per day: a past day's count is locked, so the counters could not change it.
+    if (isPastDayCount(session.startedAt, new Date())) {
+      return NextResponse.json(
+        { error: "This count is from an earlier day and is locked. Approve only the right items or close it without changes; the branch counts again today." },
+        { status: 409 }
+      )
     }
 
     const updated = await prisma.$transaction(async tx => {

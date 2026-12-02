@@ -26,6 +26,7 @@ import {
 import { CountGrid } from '@/components/physical-count/CountGrid'
 import { CountStatusBadge } from '@/components/physical-count/CountStatusBadge'
 import { CountItemWhyDialog } from '@/components/physical-count/CountItemWhyDialog'
+import { isPastDayCount } from '@/lib/mobileCountRules'
 
 type Item = {
   variationId: number
@@ -39,7 +40,8 @@ type Item = {
   unitCost: number
   value: number
   movedAfterCount: boolean
-  result: 'pending' | 'posted' | 'matched' | 'skipped'
+  replacedBy: number | null
+  result: 'pending' | 'posted' | 'matched' | 'skipped' | 'replaced'
 }
 
 type Review = {
@@ -50,6 +52,7 @@ type Review = {
     startedByName: string
     startedAt: string
     submittedAt: string | null
+    autoClosed: boolean
     approvedAt: string | null
     sendBackNote: string | null
     counters: { userId: number; name: string; done: boolean }[]
@@ -74,6 +77,7 @@ const RESULT_LABEL: Record<Item['result'], string> = {
   posted: 'Posted to ledger',
   matched: 'Matched',
   skipped: 'Skipped',
+  replaced: 'Replaced by later count',
 }
 
 export default function PhysicalCountSessionPage() {
@@ -87,7 +91,7 @@ export default function PhysicalCountSessionPage() {
   const [loading, setLoading] = useState(true)
   const [tab, setTab] = useState<Tab>('counted')
   const [selected, setSelected] = useState<number[]>([])
-  const [confirm, setConfirm] = useState<null | 'all' | 'selected'>(null)
+  const [confirm, setConfirm] = useState<null | 'all' | 'selected' | 'none'>(null)
   const [sendBackOpen, setSendBackOpen] = useState(false)
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
@@ -119,7 +123,8 @@ export default function PhysicalCountSessionPage() {
 
   const s = data?.session
   const items = data?.items ?? []
-  const withDiff = useMemo(() => items.filter(i => i.difference !== 0), [items])
+  // Items counted again in a later day's count are never posted from this count (the newer count wins).
+  const withDiff = useMemo(() => items.filter(i => i.difference !== 0 && i.result !== 'replaced'), [items])
   const moved = useMemo(() => items.filter(i => i.movedAfterCount), [items])
   const shown = view === 'diff' ? withDiff : view === 'moved' ? moved : items
   const showView = (v: View) => {
@@ -129,6 +134,8 @@ export default function PhysicalCountSessionPage() {
   const myId = Number((user as any)?.id)
   const iCounted = !!s?.counters.some(c => c.userId === myId)
   const reviewable = s && (s.status === 'submitted' || s.status === 'approving')
+  // One count per day: a past day's count is locked, so it can't be sent back; it can be closed without changes.
+  const pastDay = !!s && isPastDayCount(new Date(s.startedAt), new Date())
 
   const impact = (list: Item[]) => ({
     count: list.length,
@@ -136,7 +143,8 @@ export default function PhysicalCountSessionPage() {
     removed: list.filter(i => i.difference < 0).reduce((a, i) => a - i.difference, 0),
     value: list.reduce((a, i) => a + i.value, 0),
   })
-  const toPost = confirm === 'selected' ? withDiff.filter(i => selected.includes(i.variationId)) : withDiff
+  const toPost =
+    confirm === 'none' ? [] : confirm === 'selected' ? withDiff.filter(i => selected.includes(i.variationId)) : withDiff
   const toPostImpact = impact(toPost)
   const allImpact = impact(withDiff)
 
@@ -147,7 +155,7 @@ export default function PhysicalCountSessionPage() {
       const res = await fetch(`/api/count-sessions/${id}/approve`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(confirm === 'selected' ? { variationIds: selected } : {}),
+        body: JSON.stringify(confirm === 'selected' ? { variationIds: selected } : confirm === 'none' ? { variationIds: [] } : {}),
       })
       const json = await res.json()
       if (!res.ok) throw new Error(json.error || 'Approval failed')
@@ -210,6 +218,7 @@ export default function PhysicalCountSessionPage() {
               <p className="mt-1 text-sm text-gray-700 dark:text-gray-300">
                 Counted by <strong>{s.counters.map(c => c.name).join(', ') || s.startedByName}</strong> · Started {when(s.startedAt)} ·
                 Submitted {when(s.submittedAt)}
+                {s.autoClosed ? ' (closed automatically at the end of its day)' : ''}
                 {s.approvedAt ? ` · Approved ${when(s.approvedAt)}` : ''}
               </p>
             )}
@@ -270,7 +279,14 @@ export default function PhysicalCountSessionPage() {
             </p>
           ) : (
             <>
-              {s?.status === 'submitted' && (
+              {s?.status === 'submitted' && pastDay && (
+                <Button variant="outline" size="sm" onClick={() => setConfirm('none')} disabled={busy}
+                  title="This day's count is locked. Close it without changing any stock; the branch counts again today."
+                  className="gap-2 hover:border-gray-500 hover:bg-gray-50 dark:hover:bg-gray-700">
+                  Close without changes
+                </Button>
+              )}
+              {s?.status === 'submitted' && !pastDay && (
                 <Button variant="outline" size="sm" onClick={() => setSendBackOpen(true)} disabled={busy}
                   className="gap-2 border-red-300 text-red-700 hover:border-red-500 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950">
                   <ArrowUturnLeftIcon className="h-4 w-4" /> Send back
@@ -378,8 +394,8 @@ export default function PhysicalCountSessionPage() {
             { dataField: 'result', caption: 'Result', width: 150,
               cellRender: ({ data: r }) => (
                 <span className="flex items-center gap-1">
-                  <span className={r.result === 'posted' ? 'text-green-700 dark:text-green-400' : r.result === 'skipped' ? 'text-gray-500 dark:text-gray-400' : 'text-gray-800 dark:text-gray-200'}>
-                    {RESULT_LABEL[r.result as Item['result']]}
+                  <span className={r.result === 'posted' ? 'text-green-700 dark:text-green-400' : r.result === 'skipped' || r.result === 'replaced' ? 'text-gray-600 dark:text-gray-400' : 'text-gray-800 dark:text-gray-200'}>
+                    {r.result === 'replaced' ? `Replaced by #${r.replacedBy}` : RESULT_LABEL[r.result as Item['result']]}
                   </span>
                   {r.movedAfterCount && (
                     <span title="Stock moved after this item was counted (sale, transfer, receipt). The posted difference still uses the count-time snapshot."
@@ -389,7 +405,7 @@ export default function PhysicalCountSessionPage() {
                   )}
                 </span>
               ),
-              printValue: r => RESULT_LABEL[r.result as Item['result']] + (r.movedAfterCount ? ' (stock moved after count)' : '') },
+              printValue: r => (r.result === 'replaced' ? `Replaced by #${r.replacedBy}` : RESULT_LABEL[r.result as Item['result']]) + (r.movedAfterCount ? ' (stock moved after count)' : '') },
           ]}
           totals={[
             { column: 'productName', summaryType: 'count', displayFormat: '{0} items' },
@@ -483,9 +499,15 @@ export default function PhysicalCountSessionPage() {
       <Dialog open={confirm !== null} onOpenChange={o => !o && !busy && setConfirm(null)}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>Approve {confirm === 'selected' ? 'selected items' : 'all items with differences'}?</DialogTitle>
+            <DialogTitle>
+              {confirm === 'none' ? 'Close this count without changes?' : `Approve ${confirm === 'selected' ? 'selected items' : 'all items with differences'}?`}
+            </DialogTitle>
             <DialogDescription>
-              Each item&apos;s ledger gets an adjustment of <strong>counted − system qty at count time</strong>, so sales made after the count stay correct.
+              {confirm === 'none' ? (
+                <>No stock is changed. The count is kept for the record and every item is marked <strong>Skipped</strong>.</>
+              ) : (
+                <>Each item&apos;s ledger gets an adjustment of <strong>counted − system qty at count time</strong>, so sales made after the count stay correct.</>
+              )}
             </DialogDescription>
           </DialogHeader>
           <div className="grid grid-cols-2 gap-3 rounded-lg border border-gray-200 bg-gray-50 p-4 text-sm dark:border-gray-700 dark:bg-gray-900">
@@ -500,7 +522,7 @@ export default function PhysicalCountSessionPage() {
               {peso(toPostImpact.value)}
             </div>
           </div>
-          {confirm === 'selected' && withDiff.length > toPostImpact.count && (
+          {confirm !== 'all' && withDiff.length > toPostImpact.count && (
             <p className="text-sm text-amber-800 dark:text-amber-300">
               {withDiff.length - toPostImpact.count} item(s) with a difference are not selected and will be marked <strong>Skipped</strong> (no change).
             </p>
@@ -511,7 +533,7 @@ export default function PhysicalCountSessionPage() {
             </Button>
             <Button variant="success" onClick={approve} disabled={busy} className="gap-2 min-w-36">
               {busy && <span className="animate-spin">⏳</span>}
-              Approve & post
+              {confirm === 'none' ? 'Close without changes' : 'Approve & post'}
             </Button>
           </DialogFooter>
         </DialogContent>

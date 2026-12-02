@@ -1,7 +1,7 @@
 /**
  * @jest-environment node
  */
-import { correctCountTime, isPastDayCount, isValidCountQty, phDay } from '@/lib/mobileCountRules'
+import { correctCountTime, isPastDayCount, isValidCountQty, phDay, phTodayStart } from '@/lib/mobileCountRules'
 
 describe('isValidCountQty', () => {
   it('accepts whole numbers, zero and up to 4 decimals', () => {
@@ -54,5 +54,17 @@ describe('isPastDayCount (Philippine days)', () => {
   it('today is editable, yesterday is locked', () => {
     expect(isPastDayCount(new Date('2026-11-28T00:05:00+08:00'), now)).toBe(false)
     expect(isPastDayCount(new Date('2026-11-27T23:59:00+08:00'), now)).toBe(true)
+  })
+})
+
+describe('one count per day: phTodayStart', () => {
+  it('is Philippine midnight, even when UTC is still on the previous day', () => {
+    // 01:00 PH on Dec 3 = 17:00 UTC on Dec 2
+    expect(phTodayStart(new Date('2026-12-02T17:00:00Z')).toISOString()).toBe('2026-12-02T16:00:00.000Z')
+  })
+  it("a count started yesterday 11:59 PM is before today's start; one started 12:01 AM is not", () => {
+    const now = new Date('2026-12-03T09:00:00+08:00')
+    expect(new Date('2026-12-02T23:59:00+08:00') < phTodayStart(now)).toBe(true)
+    expect(new Date('2026-12-03T00:01:00+08:00') < phTodayStart(now)).toBe(false)
   })
 })

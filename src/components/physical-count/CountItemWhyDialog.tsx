@@ -15,7 +15,8 @@ export type WhyItem = {
   systemAtCount: number
   difference: number
   value: number
-  result: 'pending' | 'posted' | 'matched' | 'skipped'
+  replacedBy: number | null
+  result: 'pending' | 'posted' | 'matched' | 'skipped' | 'replaced'
 }
 
 type Detail = {
@@ -102,6 +103,8 @@ export function CountItemWhyDialog({ sessionId, item, onClose }: { sessionId: st
     const changes = l.edits.filter(e => e.newQty !== null)
     const last = changes[changes.length - 1]
     if (!last) return []
+    // Since the fix, an edit re-takes the system qty (countedAt = edit time); only older edits keep the first snapshot.
+    if (new Date(last.editedAt).getTime() - new Date(l.countedAt).getTime() < 60_000) return []
     const moves = detail!.movements.filter(m => new Date(m.createdAt) > new Date(l.countedAt))
     if (moves.length === 0) return []
     return [{
@@ -153,6 +156,7 @@ export function CountItemWhyDialog({ sessionId, item, onClose }: { sessionId: st
               </div>
               <p>
                 When it was counted{lastAt ? ` (${when(lastAt)})` : ''}, the system said there should be <strong>{qty(item.systemAtCount)}</strong>.
+                {active.some(l => l.edits.length > 0) && ' A changed count is compared with the system number at the time it was changed.'}
               </p>
               <p>
                 The counters found <strong>{qty(item.counted)}</strong>
@@ -168,7 +172,9 @@ export function CountItemWhyDialog({ sessionId, item, onClose }: { sessionId: st
                 ) : (
                   <>
                     So the stock is <strong>{d < 0 ? `short by ${qty(-d)}` : `over by ${qty(d)}`}</strong>.{' '}
-                    {item.result === 'posted'
+                    {item.result === 'replaced'
+                      ? <>But this item was <strong>counted again in count #{item.replacedBy}</strong> (a later day). The newer count is used, so this one will <strong>not</strong> change stock.</>
+                      : item.result === 'posted'
                       ? <>This was approved: the stock was adjusted by <strong>{signed(d)}</strong> ({peso(item.value)}).</>
                       : item.result === 'skipped'
                         ? <>This was <strong>skipped</strong> at approval: stock was not changed.</>
