@@ -401,6 +401,10 @@ export type MismatchRow = {
   key: string
   sessionId: number
   status: string
+  /** for the item ledger link (Stock History V2) */
+  locationId: number
+  productId: number
+  variationId: number
   locationName: string
   productName: string
   variationName: string
@@ -471,6 +475,9 @@ export async function getMismatchReport(p: {
         key: `${s.id}-${r.variation_id}`,
         sessionId: s.id,
         status: s.status,
+        locationId: s.locationId,
+        productId: r.product_id,
+        variationId: r.variation_id,
         locationName: locName.get(s.locationId) ?? '',
         productName: r.product_name,
         variationName: cleanVariation(r.variation_name),

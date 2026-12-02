@@ -13,11 +13,15 @@ import { Label } from '@/components/ui/label'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { CountGrid } from '@/components/physical-count/CountGrid'
 import { CountStatusBadge, COUNT_STATUS_LABEL } from '@/components/physical-count/CountStatusBadge'
+import { phDay } from '@/lib/mobileCountRules'
 
 type Row = {
   key: string
   sessionId: number
   status: string
+  locationId: number
+  productId: number
+  variationId: number
   locationName: string
   productName: string
   variationName: string
@@ -164,7 +168,22 @@ export default function CountMismatchReportPage() {
       cellRender: ({ value }: { value: string }) => <CountStatusBadge status={value} />,
       printValue: (r: Row) => COUNT_STATUS_LABEL[r.status] ?? r.status,
     },
-    { dataField: 'item', caption: 'Item' },
+    {
+      dataField: 'item',
+      caption: 'Item',
+      // Item ledger (Stock History V2) at the counted branch, from a week before the count (new tab).
+      cellRender: ({ data: r }: { data: Row }) => (
+        <a
+          href={`/dashboard/reports/stock-history-v2?productId=${r.productId}&variationId=${r.variationId}&locationId=${r.locationId}&startDate=${phDay(new Date(r.countedAt.getTime() - 7 * 86400000))}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          title="Open this item's stock history (ledger) at this branch in a new tab"
+          className="font-medium text-blue-700 hover:underline dark:text-blue-400"
+        >
+          {r.item}
+        </a>
+      ),
+    },
     { dataField: 'sku', caption: 'SKU' },
     { dataField: 'countedAt', caption: 'Last counted', dataType: 'datetime' as const, format: 'MM/dd/yyyy hh:mm a' },
     { dataField: 'systemAtCount', caption: 'System qty', dataType: 'number' as const, alignment: 'right' as const },
