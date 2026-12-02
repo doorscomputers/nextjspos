@@ -89,7 +89,9 @@ export default function StockHistoryV2Page() {
   }
 
   const [startDate, setStartDate] = useState(() => {
-    const date = getDefaultStartDate()
+    // Optional ?startDate=YYYY-MM-DD (e.g. from a physical count) so older movements are included.
+    const fromUrl = searchParams?.get('startDate')
+    const date = fromUrl && /^\d{4}-\d{2}-\d{2}$/.test(fromUrl) ? fromUrl : getDefaultStartDate()
     console.log('📅 V2 Initializing Start Date:', date)
     return date
   })
@@ -292,7 +294,9 @@ export default function StockHistoryV2Page() {
             const products = data.data || []
 
             if (products.length > 0) {
-              const productOption = products[0] as ProductOption
+              // Optional ?variationId= picks the exact variation (else the first one, as before).
+              const variationIdParam = Number(searchParams?.get('variationId'))
+              const productOption = (products.find((p: ProductOption) => p.variationId === variationIdParam) ?? products[0]) as ProductOption
               console.log('✅ Product loaded:', productOption.displayName)
 
               setSelectedProduct(productOption)
@@ -392,8 +396,12 @@ export default function StockHistoryV2Page() {
         console.log(`✅ Loading ${userLocationsData.locations.length} accessible location(s)`)
         setLocations(userLocationsData.locations)
 
-        // Set primary location as default selection if available
-        if (primaryLocationId) {
+        // Optional ?locationId= (e.g. the branch of a physical count), only if the user can access it.
+        const urlLocationId = Number(searchParams?.get('locationId'))
+        const urlLocation = urlLocationId ? userLocationsData.locations.find((loc: any) => loc.id === urlLocationId) : null
+        if (urlLocation) {
+          setSelectedLocationId(urlLocation.id)
+        } else if (primaryLocationId) {
           const primaryLocation = userLocationsData.locations.find((loc: any) => loc.id === primaryLocationId)
           if (primaryLocation) {
             console.log('✅ Primary location selected by default:', primaryLocation.name)

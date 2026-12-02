@@ -26,9 +26,10 @@ import {
 import { CountGrid } from '@/components/physical-count/CountGrid'
 import { CountStatusBadge } from '@/components/physical-count/CountStatusBadge'
 import { CountItemWhyDialog } from '@/components/physical-count/CountItemWhyDialog'
-import { isPastDayCount } from '@/lib/mobileCountRules'
+import { isPastDayCount, phDay } from '@/lib/mobileCountRules'
 
 type Item = {
+  productId: number
   variationId: number
   productName: string
   variationName: string
@@ -48,6 +49,7 @@ type Review = {
   session: {
     id: number
     status: string
+    locationId: number
     locationName: string
     startedByName: string
     startedAt: string
@@ -201,6 +203,13 @@ export default function PhysicalCountSessionPage() {
   const productLabel = (r: { productName: string; variationName: string }) =>
     r.variationName ? `${r.productName} - ${r.variationName}` : r.productName
 
+  // Item ledger (Stock History V2) of this item at this branch, from a week before the count started.
+  const ledgerHref = (r: { productId: number; variationId: number }) =>
+    s
+      ? `/dashboard/reports/stock-history-v2?productId=${r.productId}&variationId=${r.variationId}&locationId=${s.locationId}` +
+        `&startDate=${phDay(new Date(new Date(s.startedAt).getTime() - 7 * 86400000))}`
+      : '#'
+
   return (
     <div className="p-4 sm:p-8">
       <Link href="/dashboard/physical-count-sessions" className="inline-flex items-center gap-1 text-sm font-medium text-blue-700 hover:underline dark:text-blue-400 mb-3">
@@ -350,7 +359,7 @@ export default function PhysicalCountSessionPage() {
               {f.label} ({f.n})
             </button>
           ))}
-          <span className="ml-auto text-xs text-gray-600 dark:text-gray-400">Click any row to see why it has these numbers.</span>
+          <span className="ml-auto text-xs text-gray-600 dark:text-gray-400">Click a product name to open its stock history · click elsewhere on the row to see why.</span>
         </div>
       )}
 
@@ -371,7 +380,14 @@ export default function PhysicalCountSessionPage() {
           onRowClick={row => setWhy(row as Item)}
           emptyText="No items counted."
           columns={[
-            { dataField: 'productName', caption: 'Product', cellRender: ({ data: r }) => productLabel(r), printValue: productLabel },
+            { dataField: 'productName', caption: 'Product', printValue: productLabel,
+              cellRender: ({ data: r }) => (
+                <a href={ledgerHref(r)} target="_blank" rel="noopener noreferrer"
+                  title="Open this item's stock history (ledger) at this branch in a new tab"
+                  className="font-medium text-blue-700 hover:underline dark:text-blue-400">
+                  {productLabel(r)}
+                </a>
+              ) },
             { dataField: 'sku', caption: 'SKU', width: 130 },
             { dataField: 'systemAtCount', caption: 'System at count', dataType: 'number', alignment: 'right', width: 130 },
             { dataField: 'counted', caption: 'Counted', dataType: 'number', alignment: 'right', width: 100,
@@ -493,7 +509,7 @@ export default function PhysicalCountSessionPage() {
         />
       )}
 
-      <CountItemWhyDialog sessionId={id} item={why} onClose={() => setWhy(null)} />
+      <CountItemWhyDialog sessionId={id} item={why} ledgerHref={why ? ledgerHref(why) : undefined} onClose={() => setWhy(null)} />
 
       {/* Approve confirmation */}
       <Dialog open={confirm !== null} onOpenChange={o => !o && !busy && setConfirm(null)}>

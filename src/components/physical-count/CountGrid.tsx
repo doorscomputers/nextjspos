@@ -172,7 +172,16 @@ export function CountGrid(props: Props) {
         columnAutoWidth
         noDataText={emptyText ?? 'Nothing to show'}
         onContentReady={onContentReady}
-        onCellClick={onRowClick ? e => { if (e.rowType === 'data' && e.column?.type !== 'selection') onRowClick(e.data) } : undefined}
+        onCellClick={
+          onRowClick
+            ? e => {
+                // Links/buttons inside a cell do their own thing (e.g. open the item ledger).
+                const target = (e.event as unknown as Event | undefined)?.target as Element | null | undefined
+                if (target?.closest?.('a,button')) return
+                if (e.rowType === 'data' && e.column?.type !== 'selection') onRowClick(e.data)
+              }
+            : undefined
+        }
         onRowPrepared={onRowClick ? e => { if (e.rowType === 'data') e.rowElement.style.cursor = 'pointer' } : undefined}
         selectedRowKeys={selectable ? selectedKeys : undefined}
         onSelectionChanged={

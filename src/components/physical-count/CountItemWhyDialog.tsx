@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { ExclamationTriangleIcon, InformationCircleIcon } from '@heroicons/react/24/outline'
+import { ArrowTopRightOnSquareIcon, ExclamationTriangleIcon, InformationCircleIcon } from '@heroicons/react/24/outline'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { phDay } from '@/lib/mobileCountRules'
@@ -71,7 +71,13 @@ const th = 'px-2 py-1.5 text-left font-semibold text-gray-700 dark:text-gray-300
 const td = 'px-2 py-1.5 text-gray-900 dark:text-gray-100 whitespace-nowrap'
 
 /** Explains one counted item in plain words: how the total was made, why it differs, and what "moved" means. */
-export function CountItemWhyDialog({ sessionId, item, onClose }: { sessionId: string; item: WhyItem | null; onClose: () => void }) {
+export function CountItemWhyDialog({ sessionId, item, ledgerHref, onClose }: {
+  sessionId: string
+  item: WhyItem | null
+  /** Stock History V2 of this item at this branch */
+  ledgerHref?: string
+  onClose: () => void
+}) {
   const [detail, setDetail] = useState<Detail | null>(null)
   const [error, setError] = useState('')
 
@@ -319,7 +325,14 @@ export function CountItemWhyDialog({ sessionId, item, onClose }: { sessionId: st
           </>
         )}
 
-        <DialogFooter>
+        <DialogFooter className="gap-2">
+          {ledgerHref && (
+            <Button asChild variant="outline" className="gap-2 hover:border-blue-500 hover:text-blue-700 dark:hover:text-blue-400">
+              <a href={ledgerHref} target="_blank" rel="noopener noreferrer">
+                <ArrowTopRightOnSquareIcon className="h-4 w-4" /> Open item stock history
+              </a>
+            </Button>
+          )}
           <Button variant="outline" onClick={onClose}>Close (Esc)</Button>
         </DialogFooter>
       </DialogContent>
