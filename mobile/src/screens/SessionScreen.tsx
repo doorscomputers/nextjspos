@@ -6,6 +6,8 @@ import { refreshProducts } from '../products';
 import { kvGet, productCount, strandedCount } from '../db';
 import { Badge, Banner, Button, Card, Header, styles as ui } from '../components/ui';
 import { colors } from '../theme';
+import Constants from 'expo-constants';
+import { appVersionLabel } from '../appUpdate';
 
 const fmtTime = (iso: string) => {
   const d = new Date(iso);
@@ -168,8 +170,11 @@ export function SessionScreen() {
           <SessionCard s={active} />
         ) : (
           <Card>
-            <Text style={ui.h2}>No active count at this branch</Text>
-            <Text style={ui.body}>Start a new count. Other counters can join it from their phones.</Text>
+            <Text style={ui.h2}>No count today at this branch yet</Text>
+            <Text style={ui.body}>
+              Start today&apos;s count. Other counters can join it from their phones. One count per day: it closes by itself at
+              midnight and goes to the office for approval.
+            </Text>
           </Card>
         )}
 
@@ -240,8 +245,16 @@ export function SessionScreen() {
         />
 
         {session?.status === 'approved' && (
-          <Banner kind="success" text={`Count #${session.id} is closed (approved). You can start a new count.`} style={{ marginTop: 14 }} />
+          <Banner
+            kind="success"
+            text={`Count #${session.id} is closed (counts close at midnight or when approved). Start today's count to count again.`}
+            style={{ marginTop: 14 }}
+          />
         )}
+
+        <Text style={[ui.muted, { textAlign: 'center', marginTop: 18 }]}>
+          App {appVersionLabel(Constants.expoConfig?.version)}
+        </Text>
       </ScrollView>
     </View>
   );

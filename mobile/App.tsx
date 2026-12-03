@@ -16,6 +16,7 @@ import { NotFoundScreen } from './src/screens/NotFoundScreen';
 import { ItemDetailScreen } from './src/screens/ItemDetailScreen';
 import { ReloginModal } from './src/screens/ReloginModal';
 import { ReportScreen } from './src/screens/ReportScreen';
+import { applyUpdateOnStart } from './src/appUpdate';
 
 export default function App() {
   return (
@@ -67,6 +68,7 @@ function Root() {
   useEffect(() => {
     (async () => {
       try {
+        await applyUpdateOnStart(); // newer app version published? download + restart into it
         await getDb();
         const [b, a] = await Promise.all([secure.getBaseUrl(), secure.getAuth()]);
         setBaseUrl(b);
@@ -224,7 +226,7 @@ function Root() {
     return (
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 12 }}>
         <ActivityIndicator size="large" color={colors.brand} />
-        <Text style={ui.body}>Starting…</Text>
+        <Text style={ui.body}>Starting… (checking for app updates)</Text>
       </View>
     );
   }

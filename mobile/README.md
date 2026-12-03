@@ -63,8 +63,40 @@ npx eas-cli build -p android --profile preview
 3. Open **PCINET Inventory Count App**. Allow the camera when asked (optional — typing and
    hardware scanners work without it).
 
-To update later: build again and install the new APK over the old one. Counts saved
-on the phone are kept.
+## 5b. Updating the app (automatic, from v1.1.0)
+
+From **v1.1.0** the app updates itself: every time it starts it asks Expo for a newer
+version, downloads it and restarts into it (a few seconds; offline = opens the installed
+version). Counts saved on the phone are kept. The version is shown at the bottom of the
+main screen (e.g. `App v1.1.0 · update Dec 3, 10:15 AM`).
+
+**Screen / text / logic changes (JavaScript only)** — no APK, phones update on next open:
+
+```
+cd mobile
+npx eas-cli update --channel production --message "what changed"
+```
+
+Keep `version` in app.json the SAME for these (it is the runtime version: phones only take
+updates made for their own version).
+
+**A new APK is needed only when native parts change** (new Expo package with native code,
+new permission, Expo SDK upgrade, app icon/name): raise `version` (e.g. 1.2.0) and
+`android.versionCode`, then build and install the APK once on every phone.
+
+**Signing key (important):** phones only install a new APK over the old one if it is signed
+with the SAME key. The APKs are built locally and signed with `android/app/debug.keystore`
+(backup: `C:\xampp\htdocs\pcinet-keystore-backup\debug.keystore`, certificate SHA-256
+starting `FA:C6:17:45`). After a clean prebuild, copy the backup back before building:
+
+```
+npx expo prebuild --platform android --clean --no-install
+copy ..\..\pcinet-keystore-backup\debug.keystore android\app\debug.keystore
+cd android
+gradlew assembleRelease -PreactNativeArchitectures=armeabi-v7a,arm64-v8a
+```
+
+The APK is `android/app/build/outputs/apk/release/app-release.apk`.
 
 ## 6. Hardware barcode scanners
 
