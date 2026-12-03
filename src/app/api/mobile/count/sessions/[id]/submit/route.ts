@@ -14,7 +14,12 @@ export const POST = mobileRoute<Ctx>(async (_req, me, { params }) => {
     if (s.status !== 'open') throw new MobileError(409, 'This count is not open.')
     const counters = await tx.countSessionCounter.findMany({ where: { sessionId } })
     if (!counters.some(c => c.userId === me.userId)) throw new MobileError(409, 'Join this count first.')
-    const stillCounting = counters.filter(c => !c.doneAt).map(c => c.userName)
+    // Opening the app joins today's count automatically, so only counters who counted something must be done.
+    const counted = new Set([
+      ...(await tx.countLine.findMany({ where: { sessionId, deletedAt: null }, select: { countedBy: true }, distinct: ['countedBy'] })).map(l => l.countedBy),
+      ...(await tx.countUnknownItem.findMany({ where: { sessionId, deletedAt: null }, select: { countedBy: true }, distinct: ['countedBy'] })).map(u => u.countedBy),
+    ])
+    const stillCounting = counters.filter(c => !c.doneAt && counted.has(c.userId)).map(c => c.userName)
     if (stillCounting.length) {
       throw new MobileError(409, `Still counting: ${stillCounting.join(', ')}. Everyone must tap "Done Counting" first.`, {
         stillCounting,

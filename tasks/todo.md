@@ -573,3 +573,9 @@ replaying the trace against the route line by line. No product code is changed i
 - [x] Proof: tsc clean (only the old file-saver-es typing note), unit tests 11/11, npm run build EXIT 0.
       Read-only SQL: on first run #1 Tuguegarao -> Waiting for approval; #2, #3 unchanged (branches freed).
 - Not changed: phone app (works as is: on a new day it shows "Start new count"). Phone wording can follow later.
+
+## Auto-start today's count (Dec 3)
+- [x] GET /mobile/count/sessions/current: no count today → create it and join the caller (`ensureTodayCount`); open → auto-join. Race-safe via unique active_location_id (P2002 → re-read). Submitted counts are not reopened silently.
+- [x] Submit: only counters who actually counted must tap "Done" (auto-joined viewers don't block).
+- [x] Web list hides "cancelled" (app opened, nothing counted) unless that status is asked for.
+- Server-only: works on v1.0.0 and v1.1.0 phones, no APK.

@@ -17,7 +17,8 @@ export async function GET(request: NextRequest) {
       where: {
         businessId: auth.businessId,
         ...(auth.locationIds !== null ? { locationId: { in: auth.locationIds } } : {}),
-        ...(status ? { status } : {}),
+        // Days the app was opened but nothing was counted close as "cancelled": hidden unless asked for.
+        ...(status ? { status } : { status: { not: 'cancelled' } }),
       },
       include: {
         counters: { select: { userName: true } },

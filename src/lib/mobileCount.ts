@@ -219,6 +219,48 @@ export async function closePastDayCounts(where: { businessId: number; locationId
   }
 }
 
+/**
+ * Today's count at the caller's branch, started automatically (one count per branch per day):
+ * none yet → create it with the caller as first counter; open → the caller joins it.
+ * A submitted / approving count is not reopened silently (the phone shows "Add more counts").
+ */
+export async function ensureTodayCount(me: MobileUser): Promise<number> {
+  const find = () =>
+    prisma.countSession.findFirst({
+      where: { businessId: me.businessId, activeLocationId: me.locationId },
+      select: { id: true, status: true },
+    })
+  let s = await find()
+  if (!s) {
+    try {
+      s = await prisma.countSession.create({
+        data: {
+          businessId: me.businessId,
+          locationId: me.locationId,
+          activeLocationId: me.locationId,
+          startedBy: me.userId,
+          startedByName: me.name,
+          counters: { create: { userId: me.userId, userName: me.name } },
+        },
+        select: { id: true, status: true },
+      })
+    } catch (err) {
+      // Two phones opened at the same moment: the unique active_location_id let only one create it.
+      if (!(err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002')) throw err
+      s = await find()
+      if (!s) throw err
+    }
+  }
+  if (s.status === 'open') {
+    await prisma.countSessionCounter.upsert({
+      where: { sessionId_userId: { sessionId: s.id, userId: me.userId } },
+      update: {}, // already joined: keep their "done" state
+      create: { sessionId: s.id, userId: me.userId, userName: me.name },
+    })
+  }
+  return s.id
+}
+
 /** Locks the session row for the rest of the transaction (sync vs submit race). */
 export async function lockSession(tx: Tx, sessionId: number) {
   await tx.$queryRaw`SELECT id FROM count_sessions WHERE id = ${sessionId} FOR UPDATE`

@@ -2,7 +2,7 @@
 
 ## For counters (phone)
 
-1. **One count per branch per day.** The first counter of the day taps **Start count**; the others tap **Join**.
+1. **One count per branch per day, started automatically.** Open the app (with signal) and today's count is already there; every counter who opens the app joins it. Just tap **Continue counting**.
 2. **Same item counted twice on the same day = added together.** (Shelf 3 + stockroom 2 = 5.) Count every spot of an item on the same day.
 3. **Typed a wrong number?** Tap the item and **edit it the same day**. Do not add a second count to fix it.
 4. **When you edit, type what is on the shelf NOW.** The system compares your new number with its stock at the time you edit.
