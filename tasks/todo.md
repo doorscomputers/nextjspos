@@ -1,3 +1,17 @@
+# POS document, step 5 of the audit (2026-12-05)
+
+Write `DESIGN.md` (design rules for people and AI) from the code that is live now. No app code changes.
+
+- [x] Scan the design sources: `globals.css` theme, Button / Input / Card components, the most-used Tailwind colours, radii and shadows across `src/`.
+- [x] Owner chose: big idea "The Busy Counter", main blue named "Counter Blue", theme bugs recorded now and fixed in a later step.
+- [x] Write `DESIGN.md` (tokens + Overview, Colors, Typography, Layout, Elevation & Depth, Shapes, Components, Do's and Don'ts) and `.impeccable/design.json` (colour ramps, shadows, 9 sample components).
+- [x] Commit and push.
+
+## Review
+- DESIGN.md records the real system: Tailwind v4 colours (blue-600 Counter Blue, green go, red stop, amber check, grey ink), Inter type scale, 8px corners (12px cards), 2px borders, soft shadows, shortcut-key chips, POS header and shared data grid.
+- Two theme bugs found and recorded (not fixed yet): (1) shadcn tokens in `globals.css` hold bare HSL numbers, so `bg-primary`, `text-muted-foreground` (253 uses) and similar do not render their colour; (2) `--font-sans` points at the never-loaded Geist font while Inter is loaded as `--font-inter`. Fix both in the polish step, then check pages.
+
+
 # POS optimize, step 4 of the audit (2026-12-04)
 
 Only file: `src/app/dashboard/pos/page.tsx`. No sale/stock/money logic changes.

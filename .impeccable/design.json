@@ -1,0 +1,571 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-04T17:18:27.506761+00:00",
+  "title": "Design System: PCINET",
+  "extensions": {
+    "colorMeta": {
+      "counter-blue": {
+        "role": "primary",
+        "displayName": "Counter Blue",
+        "canonical": "oklch(54.6% 0.245 262.881)",
+        "tonalRamp": [
+          "oklch(37.9% 0.146 265.522)",
+          "oklch(42.4% 0.199 265.638)",
+          "oklch(48.8% 0.243 264.376)",
+          "oklch(54.6% 0.245 262.881)",
+          "oklch(62.3% 0.214 259.815)",
+          "oklch(80.9% 0.105 251.813)",
+          "oklch(93.2% 0.032 255.585)",
+          "oklch(97% 0.014 254.604)"
+        ]
+      },
+      "counter-blue-deep": {
+        "role": "primary",
+        "displayName": "Counter Blue Deep",
+        "canonical": "oklch(48.8% 0.243 264.376)",
+        "tonalRamp": [
+          "oklch(37.9% 0.146 265.522)",
+          "oklch(42.4% 0.199 265.638)",
+          "oklch(48.8% 0.243 264.376)",
+          "oklch(54.6% 0.245 262.881)",
+          "oklch(62.3% 0.214 259.815)",
+          "oklch(80.9% 0.105 251.813)",
+          "oklch(93.2% 0.032 255.585)",
+          "oklch(97% 0.014 254.604)"
+        ]
+      },
+      "counter-blue-wash": {
+        "role": "primary",
+        "displayName": "Counter Blue Wash",
+        "canonical": "oklch(97% 0.014 254.604)",
+        "tonalRamp": [
+          "oklch(37.9% 0.146 265.522)",
+          "oklch(42.4% 0.199 265.638)",
+          "oklch(48.8% 0.243 264.376)",
+          "oklch(54.6% 0.245 262.881)",
+          "oklch(62.3% 0.214 259.815)",
+          "oklch(80.9% 0.105 251.813)",
+          "oklch(93.2% 0.032 255.585)",
+          "oklch(97% 0.014 254.604)"
+        ]
+      },
+      "counter-blue-line": {
+        "role": "primary",
+        "displayName": "Counter Blue Line",
+        "canonical": "oklch(88.2% 0.059 254.128)",
+        "tonalRamp": [
+          "oklch(37.9% 0.146 265.522)",
+          "oklch(42.4% 0.199 265.638)",
+          "oklch(48.8% 0.243 264.376)",
+          "oklch(54.6% 0.245 262.881)",
+          "oklch(62.3% 0.214 259.815)",
+          "oklch(80.9% 0.105 251.813)",
+          "oklch(93.2% 0.032 255.585)",
+          "oklch(97% 0.014 254.604)"
+        ]
+      },
+      "go-green": {
+        "role": "secondary",
+        "displayName": "Go Green",
+        "canonical": "oklch(62.7% 0.194 149.214)",
+        "tonalRamp": [
+          "oklch(39.3% 0.095 152.535)",
+          "oklch(44.8% 0.119 151.328)",
+          "oklch(52.7% 0.154 150.069)",
+          "oklch(62.7% 0.194 149.214)",
+          "oklch(72.3% 0.219 149.579)",
+          "oklch(87.1% 0.15 154.449)",
+          "oklch(96.2% 0.044 156.743)",
+          "oklch(98.2% 0.018 155.826)"
+        ]
+      },
+      "go-green-deep": {
+        "role": "secondary",
+        "displayName": "Go Green Deep",
+        "canonical": "oklch(52.7% 0.154 150.069)",
+        "tonalRamp": [
+          "oklch(39.3% 0.095 152.535)",
+          "oklch(44.8% 0.119 151.328)",
+          "oklch(52.7% 0.154 150.069)",
+          "oklch(62.7% 0.194 149.214)",
+          "oklch(72.3% 0.219 149.579)",
+          "oklch(87.1% 0.15 154.449)",
+          "oklch(96.2% 0.044 156.743)",
+          "oklch(98.2% 0.018 155.826)"
+        ]
+      },
+      "go-green-wash": {
+        "role": "secondary",
+        "displayName": "Go Green Wash",
+        "canonical": "oklch(98.2% 0.018 155.826)",
+        "tonalRamp": [
+          "oklch(39.3% 0.095 152.535)",
+          "oklch(44.8% 0.119 151.328)",
+          "oklch(52.7% 0.154 150.069)",
+          "oklch(62.7% 0.194 149.214)",
+          "oklch(72.3% 0.219 149.579)",
+          "oklch(87.1% 0.15 154.449)",
+          "oklch(96.2% 0.044 156.743)",
+          "oklch(98.2% 0.018 155.826)"
+        ]
+      },
+      "stop-red": {
+        "role": "secondary",
+        "displayName": "Stop Red",
+        "canonical": "oklch(57.7% 0.245 27.325)",
+        "tonalRamp": [
+          "oklch(39.6% 0.141 25.723)",
+          "oklch(44.4% 0.177 26.899)",
+          "oklch(50.5% 0.213 27.518)",
+          "oklch(57.7% 0.245 27.325)",
+          "oklch(63.7% 0.237 25.331)",
+          "oklch(80.8% 0.114 19.571)",
+          "oklch(93.6% 0.032 17.717)",
+          "oklch(97.1% 0.013 17.38)"
+        ]
+      },
+      "stop-red-deep": {
+        "role": "secondary",
+        "displayName": "Stop Red Deep",
+        "canonical": "oklch(50.5% 0.213 27.518)",
+        "tonalRamp": [
+          "oklch(39.6% 0.141 25.723)",
+          "oklch(44.4% 0.177 26.899)",
+          "oklch(50.5% 0.213 27.518)",
+          "oklch(57.7% 0.245 27.325)",
+          "oklch(63.7% 0.237 25.331)",
+          "oklch(80.8% 0.114 19.571)",
+          "oklch(93.6% 0.032 17.717)",
+          "oklch(97.1% 0.013 17.38)"
+        ]
+      },
+      "stop-red-wash": {
+        "role": "secondary",
+        "displayName": "Stop Red Wash",
+        "canonical": "oklch(97.1% 0.013 17.38)",
+        "tonalRamp": [
+          "oklch(39.6% 0.141 25.723)",
+          "oklch(44.4% 0.177 26.899)",
+          "oklch(50.5% 0.213 27.518)",
+          "oklch(57.7% 0.245 27.325)",
+          "oklch(63.7% 0.237 25.331)",
+          "oklch(80.8% 0.114 19.571)",
+          "oklch(93.6% 0.032 17.717)",
+          "oklch(97.1% 0.013 17.38)"
+        ]
+      },
+      "check-amber": {
+        "role": "secondary",
+        "displayName": "Check Amber",
+        "canonical": "oklch(55.5% 0.163 48.998)",
+        "tonalRamp": [
+          "oklch(41.4% 0.112 45.904)",
+          "oklch(47.3% 0.137 46.201)",
+          "oklch(55.5% 0.163 48.998)",
+          "oklch(66.6% 0.179 58.318)",
+          "oklch(76.9% 0.188 70.08)",
+          "oklch(87.9% 0.169 91.605)",
+          "oklch(96.2% 0.059 95.617)",
+          "oklch(98.7% 0.022 95.277)"
+        ]
+      },
+      "check-amber-bright": {
+        "role": "secondary",
+        "displayName": "Check Amber Bright",
+        "canonical": "oklch(76.9% 0.188 70.08)",
+        "tonalRamp": [
+          "oklch(41.4% 0.112 45.904)",
+          "oklch(47.3% 0.137 46.201)",
+          "oklch(55.5% 0.163 48.998)",
+          "oklch(66.6% 0.179 58.318)",
+          "oklch(76.9% 0.188 70.08)",
+          "oklch(87.9% 0.169 91.605)",
+          "oklch(96.2% 0.059 95.617)",
+          "oklch(98.7% 0.022 95.277)"
+        ]
+      },
+      "check-amber-wash": {
+        "role": "secondary",
+        "displayName": "Check Amber Wash",
+        "canonical": "oklch(98.7% 0.022 95.277)",
+        "tonalRamp": [
+          "oklch(41.4% 0.112 45.904)",
+          "oklch(47.3% 0.137 46.201)",
+          "oklch(55.5% 0.163 48.998)",
+          "oklch(66.6% 0.179 58.318)",
+          "oklch(76.9% 0.188 70.08)",
+          "oklch(87.9% 0.169 91.605)",
+          "oklch(96.2% 0.059 95.617)",
+          "oklch(98.7% 0.022 95.277)"
+        ]
+      },
+      "receipt-white": {
+        "role": "neutral",
+        "displayName": "Receipt White",
+        "tonalRamp": [
+          "oklch(21% 0.034 264.665)",
+          "oklch(27.8% 0.033 256.848)",
+          "oklch(37.3% 0.034 259.733)",
+          "oklch(44.6% 0.03 256.802)",
+          "oklch(55.1% 0.027 264.364)",
+          "oklch(87.2% 0.01 258.338)",
+          "oklch(96.7% 0.003 264.542)",
+          "oklch(98.5% 0.002 247.839)"
+        ]
+      },
+      "counter-floor": {
+        "role": "neutral",
+        "displayName": "Counter Floor",
+        "tonalRamp": [
+          "oklch(21% 0.034 264.665)",
+          "oklch(27.8% 0.033 256.848)",
+          "oklch(37.3% 0.034 259.733)",
+          "oklch(44.6% 0.03 256.802)",
+          "oklch(55.1% 0.027 264.364)",
+          "oklch(87.2% 0.01 258.338)",
+          "oklch(96.7% 0.003 264.542)",
+          "oklch(98.5% 0.002 247.839)"
+        ]
+      },
+      "shelf-grey": {
+        "role": "neutral",
+        "displayName": "Shelf Grey",
+        "tonalRamp": [
+          "oklch(21% 0.034 264.665)",
+          "oklch(27.8% 0.033 256.848)",
+          "oklch(37.3% 0.034 259.733)",
+          "oklch(44.6% 0.03 256.802)",
+          "oklch(55.1% 0.027 264.364)",
+          "oklch(87.2% 0.01 258.338)",
+          "oklch(96.7% 0.003 264.542)",
+          "oklch(98.5% 0.002 247.839)"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "tonalRamp": [
+          "oklch(21% 0.034 264.665)",
+          "oklch(27.8% 0.033 256.848)",
+          "oklch(37.3% 0.034 259.733)",
+          "oklch(44.6% 0.03 256.802)",
+          "oklch(55.1% 0.027 264.364)",
+          "oklch(87.2% 0.01 258.338)",
+          "oklch(96.7% 0.003 264.542)",
+          "oklch(98.5% 0.002 247.839)"
+        ]
+      },
+      "field-line": {
+        "role": "neutral",
+        "displayName": "Field Line",
+        "tonalRamp": [
+          "oklch(21% 0.034 264.665)",
+          "oklch(27.8% 0.033 256.848)",
+          "oklch(37.3% 0.034 259.733)",
+          "oklch(44.6% 0.03 256.802)",
+          "oklch(55.1% 0.027 264.364)",
+          "oklch(87.2% 0.01 258.338)",
+          "oklch(96.7% 0.003 264.542)",
+          "oklch(98.5% 0.002 247.839)"
+        ]
+      },
+      "quiet-ink": {
+        "role": "neutral",
+        "displayName": "Quiet Ink",
+        "tonalRamp": [
+          "oklch(21% 0.034 264.665)",
+          "oklch(27.8% 0.033 256.848)",
+          "oklch(37.3% 0.034 259.733)",
+          "oklch(44.6% 0.03 256.802)",
+          "oklch(55.1% 0.027 264.364)",
+          "oklch(87.2% 0.01 258.338)",
+          "oklch(96.7% 0.003 264.542)",
+          "oklch(98.5% 0.002 247.839)"
+        ]
+      },
+      "body-ink": {
+        "role": "neutral",
+        "displayName": "Body Ink",
+        "tonalRamp": [
+          "oklch(21% 0.034 264.665)",
+          "oklch(27.8% 0.033 256.848)",
+          "oklch(37.3% 0.034 259.733)",
+          "oklch(44.6% 0.03 256.802)",
+          "oklch(55.1% 0.027 264.364)",
+          "oklch(87.2% 0.01 258.338)",
+          "oklch(96.7% 0.003 264.542)",
+          "oklch(98.5% 0.002 247.839)"
+        ]
+      },
+      "strong-ink": {
+        "role": "neutral",
+        "displayName": "Strong Ink",
+        "tonalRamp": [
+          "oklch(21% 0.034 264.665)",
+          "oklch(27.8% 0.033 256.848)",
+          "oklch(37.3% 0.034 259.733)",
+          "oklch(44.6% 0.03 256.802)",
+          "oklch(55.1% 0.027 264.364)",
+          "oklch(87.2% 0.01 258.338)",
+          "oklch(96.7% 0.003 264.542)",
+          "oklch(98.5% 0.002 247.839)"
+        ]
+      },
+      "till-ink": {
+        "role": "neutral",
+        "displayName": "Till Ink",
+        "tonalRamp": [
+          "oklch(21% 0.034 264.665)",
+          "oklch(27.8% 0.033 256.848)",
+          "oklch(37.3% 0.034 259.733)",
+          "oklch(44.6% 0.03 256.802)",
+          "oklch(55.1% 0.027 264.364)",
+          "oklch(87.2% 0.01 258.338)",
+          "oklch(96.7% 0.003 264.542)",
+          "oklch(98.5% 0.002 247.839)"
+        ]
+      },
+      "night-panel": {
+        "role": "neutral",
+        "displayName": "Night Panel",
+        "tonalRamp": [
+          "oklch(21% 0.034 264.665)",
+          "oklch(27.8% 0.033 256.848)",
+          "oklch(37.3% 0.034 259.733)",
+          "oklch(44.6% 0.03 256.802)",
+          "oklch(55.1% 0.027 264.364)",
+          "oklch(87.2% 0.01 258.338)",
+          "oklch(96.7% 0.003 264.542)",
+          "oklch(98.5% 0.002 247.839)"
+        ]
+      },
+      "night-floor": {
+        "role": "neutral",
+        "displayName": "Night Floor",
+        "tonalRamp": [
+          "oklch(21% 0.034 264.665)",
+          "oklch(27.8% 0.033 256.848)",
+          "oklch(37.3% 0.034 259.733)",
+          "oklch(44.6% 0.03 256.802)",
+          "oklch(55.1% 0.027 264.364)",
+          "oklch(87.2% 0.01 258.338)",
+          "oklch(96.7% 0.003 264.542)",
+          "oklch(98.5% 0.002 247.839)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The one big number per screen: sale total, change due."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page titles, business name in the POS header."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Card and dialog titles, POS scan box text."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Table cells, fields, list rows."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Field labels, column headers, hint lines, badges."
+      },
+      "key-chip": {
+        "displayName": "Key Chip",
+        "purpose": "Shortcut keys on buttons, codes, SKUs."
+      }
+    },
+    "shadows": [
+      {
+        "name": "resting",
+        "value": "0 1px 2px 0 rgb(0 0 0 / 0.05)",
+        "purpose": "Buttons, inputs, flat panels (shadow-sm)."
+      },
+      {
+        "name": "card",
+        "value": "0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)",
+        "purpose": "Cards and product tiles (shadow-md); shadow-lg on hover."
+      },
+      {
+        "name": "bar",
+        "value": "0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)",
+        "purpose": "POS header bar (shadow-xl)."
+      },
+      {
+        "name": "overlay",
+        "value": "0 25px 50px -12px rgb(0 0 0 / 0.25)",
+        "purpose": "Search dropdowns, popovers, dialogs (shadow-2xl)."
+      }
+    ],
+    "motion": [
+      {
+        "name": "state-change",
+        "value": "200ms cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Hover/focus colour, border and shadow changes (transition-all duration-200)."
+      },
+      {
+        "name": "press",
+        "value": "scale(0.98)",
+        "purpose": "Button press feedback (active:scale-[0.98])."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      },
+      {
+        "name": "2xl",
+        "value": "1536px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Success Button",
+      "kind": "button",
+      "refersTo": "button-success",
+      "description": "Save, Create, Complete Sale. Shows its shortcut key.",
+      "html": "<button class=\"ds-btn-success\">Complete Sale <kbd class=\"ds-kbd\">Ctrl+Enter</kbd></button>",
+      "css": ".ds-btn-success{display:inline-flex;align-items:center;gap:8px;height:40px;padding:8px 16px;border:0;border-radius:8px;background:oklch(62.7% 0.194 149.214);color:#fff;font:600 14px/1 Inter, ui-sans-serif, system-ui, sans-serif;box-shadow:0 1px 2px rgb(0 0 0/.05);cursor:pointer;transition:background .2s,box-shadow .2s,transform .1s}.ds-btn-success:hover{background:oklch(52.7% 0.154 150.069);box-shadow:0 4px 6px -1px rgb(0 0 0/.1)}.ds-btn-success:focus-visible{outline:none;box-shadow:0 0 0 3px oklch(62.7% 0.194 149.214/.4)}.ds-btn-success:active{transform:scale(.98)}.ds-kbd{margin-left:4px;padding:2px 6px;border:1px solid rgb(255 255 255/.5);border-radius:4px;background:rgb(255 255 255/.15);font:600 12px/1.33 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}"
+    },
+    {
+      "name": "Action Button",
+      "kind": "button",
+      "refersTo": "button-action",
+      "description": "Blue POS toolbar actions (Load Quote, Retrieve, Search).",
+      "html": "<button class=\"ds-btn-action\">Retrieve <kbd class=\"ds-kbd\">F6</kbd></button>",
+      "css": ".ds-btn-action{display:inline-flex;align-items:center;gap:8px;height:40px;padding:8px 16px;border:0;border-radius:8px;background:oklch(54.6% 0.245 262.881);color:#fff;font:600 14px/1 Inter, ui-sans-serif, system-ui, sans-serif;box-shadow:0 1px 2px rgb(0 0 0/.05);cursor:pointer;transition:background .2s,transform .1s}.ds-btn-action:hover{background:oklch(48.8% 0.243 264.376)}.ds-btn-action:focus-visible{outline:none;box-shadow:0 0 0 3px oklch(54.6% 0.245 262.881/.4)}.ds-btn-action:active{transform:scale(.98)}.ds-kbd{margin-left:4px;padding:2px 6px;border:1px solid rgb(255 255 255/.5);border-radius:4px;background:rgb(255 255 255/.15);font:600 12px/1.33 ui-monospace,monospace}"
+    },
+    {
+      "name": "Hold Button",
+      "kind": "button",
+      "refersTo": "button-hold",
+      "description": "Hold the current sale; amber means wait.",
+      "html": "<button class=\"ds-btn-hold\">Hold <kbd class=\"ds-kbd\">F5</kbd></button>",
+      "css": ".ds-btn-hold{display:inline-flex;align-items:center;gap:8px;height:40px;padding:8px 16px;border:0;border-radius:8px;background:oklch(55.5% 0.163 48.998);color:#fff;font:600 14px/1 Inter, ui-sans-serif, system-ui, sans-serif;cursor:pointer;transition:background .2s}.ds-btn-hold:hover{background:oklch(47.3% 0.137 46.201)}.ds-btn-hold:focus-visible{outline:none;box-shadow:0 0 0 3px oklch(55.5% 0.163 48.998/.4)}.ds-kbd{margin-left:4px;padding:2px 6px;border:1px solid rgb(255 255 255/.5);border-radius:4px;background:rgb(255 255 255/.15);font:600 12px/1.33 ui-monospace,monospace}"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Export, Edit, Delete, Cancel; hover tint follows meaning.",
+      "html": "<button class=\"ds-btn-outline\">Excel</button>",
+      "css": ".ds-btn-outline{display:inline-flex;align-items:center;height:36px;padding:8px 12px;border:2px solid oklch(92.8% 0.006 264.531);border-radius:8px;background:#fff;color:oklch(21% 0.034 264.665);font:600 14px/1 Inter, ui-sans-serif, system-ui, sans-serif;box-shadow:0 1px 2px rgb(0 0 0/.05);cursor:pointer;transition:border-color .2s,color .2s}.ds-btn-outline:hover{border-color:oklch(72.3% 0.219 149.579);color:oklch(52.7% 0.154 150.069)}.ds-btn-outline:focus-visible{outline:none;box-shadow:0 0 0 3px oklch(62.3% 0.214 259.815/.4)}"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Standard form field.",
+      "html": "<input class=\"ds-input\" placeholder=\"Reference number\">",
+      "css": ".ds-input{height:40px;width:260px;padding:8px 12px;border:2px solid oklch(87.2% 0.01 258.338);border-radius:8px;background:#fff;color:oklch(21% 0.034 264.665);font:400 14px/1.43 Inter, ui-sans-serif, system-ui, sans-serif;box-shadow:0 1px 2px rgb(0 0 0/.05);outline:none;transition:border-color .2s,box-shadow .2s}.ds-input::placeholder{color:oklch(55.1% 0.027 264.364)}.ds-input:hover{border-color:oklch(70.7% 0.022 261.325)}.ds-input:focus{border-color:oklch(62.3% 0.214 259.815);box-shadow:0 0 0 2px oklch(62.3% 0.214 259.815/.2)}"
+    },
+    {
+      "name": "POS Scan Box",
+      "kind": "input",
+      "refersTo": "input-scan",
+      "description": "Large scan/search field that owns focus on the POS.",
+      "html": "<input class=\"ds-scan\" placeholder=\"Scan barcode or search product (SKU, Name)\">",
+      "css": ".ds-scan{height:56px;width:420px;padding:8px 14px;border:2px solid oklch(80.9% 0.105 251.813);border-radius:8px;background:#fff;color:oklch(21% 0.034 264.665);font:600 20px/1.4 Inter, ui-sans-serif, system-ui, sans-serif;outline:none}.ds-scan::placeholder{color:oklch(55.1% 0.027 264.364);font-weight:400}.ds-scan:focus{border-color:oklch(54.6% 0.245 262.881)}"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "White work surface with 2px border and soft lift.",
+      "html": "<div class=\"ds-card\"><div class=\"ds-card-title\">Today's Sales</div><div class=\"ds-card-num\">₱48,250.00</div></div>",
+      "css": ".ds-card{width:260px;padding:24px;border:2px solid oklch(92.8% 0.006 264.531);border-radius:12px;background:#fff;box-shadow:0 4px 6px -1px rgb(0 0 0/.1),0 2px 4px -2px rgb(0 0 0/.1);transition:box-shadow .2s;font-family:Inter, ui-sans-serif, system-ui, sans-serif}.ds-card:hover{box-shadow:0 10px 15px -3px rgb(0 0 0/.1),0 4px 6px -4px rgb(0 0 0/.1)}.ds-card-title{font-size:12px;font-weight:600;color:oklch(37.3% 0.034 259.733)}.ds-card-num{margin-top:4px;font-size:30px;font-weight:700;color:oklch(21% 0.034 264.665);font-variant-numeric:tabular-nums}"
+    },
+    {
+      "name": "Status Chips",
+      "kind": "chip",
+      "refersTo": "status-chip-good",
+      "description": "Online / Offline / branch chips in the POS header.",
+      "html": "<span class=\"ds-chip ds-chip-good\">Online</span> <span class=\"ds-chip ds-chip-bad\">Offline</span>",
+      "css": ".ds-chip{display:inline-block;padding:2px 8px;border-radius:9999px;color:#fff;font:600 12px/1.33 Inter, ui-sans-serif, system-ui, sans-serif}.ds-chip-good{background:oklch(52.7% 0.154 150.069)}.ds-chip-bad{background:oklch(50.5% 0.213 27.518)}"
+    },
+    {
+      "name": "POS Header",
+      "kind": "nav",
+      "refersTo": "pos-header",
+      "description": "Counter Blue bar with business name, branch, clock and shift summary.",
+      "html": "<div class=\"ds-pos-header\"><strong>PCINET</strong><span class=\"ds-chip-branch\">Main Store</span><span class=\"ds-clock\">10:42:07 AM</span></div>",
+      "css": ".ds-pos-header{display:flex;align-items:center;gap:16px;width:520px;padding:12px 24px;background:linear-gradient(to right,oklch(54.6% 0.245 262.881),oklch(48.8% 0.243 264.376));color:#fff;font:700 20px/1.3 Inter, ui-sans-serif, system-ui, sans-serif;box-shadow:0 20px 25px -5px rgb(0 0 0/.1)}.ds-chip-branch{padding:2px 8px;border-radius:9999px;background:oklch(52.7% 0.154 150.069);font-size:12px;font-weight:600}.ds-clock{margin-left:auto;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Busy Counter",
+    "overview": "Every screen is designed for a cashier with a queue of customers waiting, a barcode scanner in one hand, and no time to look for the mouse. The interface stays out of the way: white work surfaces on a pale grey floor, dark ink for anything that must be read, and one strong blue for the frame and for actions. Colour carries meaning, never decoration. Green means go or money in, red means stop or a problem, amber means wait and check. A cashier should be able to read the state of a sale from across the counter.\n\nDensity is high but orderly. Lists, carts and grids are packed so that more lines fit on screen, while the numbers that matter (totals, change, quantities) are the largest and heaviest text on the page. Every action button shows its keyboard shortcut on the button itself, and each page has a short hint line listing its keys, because the keyboard is the main tool (see PRODUCT.md, Product Principles).\n\nThe same system runs the owner's and office pages: reports, approvals and DevExtreme data grids. Those pages use the same white cards, grey ink and status colours at a calmer pace, and must also work on a phone.",
+    "keyCharacteristics": [
+      "White cards with 2px light-grey borders on a near-white floor; Counter Blue frames the page.",
+      "Status colours are semantic and fixed: green go, red stop, amber check, blue info or action.",
+      "Big, bold numbers for money and quantities; small, quiet labels.",
+      "Shortcut keys shown on the buttons as small monospace chips.",
+      "Light and dark mode both supported (dark: deep slate panels, light grey ink)."
+    ],
+    "rules": [
+      {
+        "name": "The One Meaning Rule",
+        "body": "A status colour means one thing everywhere. Green is never used for a warning, amber never for success, red never for a neutral highlight. If a new state does not fit go, stop, check or info, it stays neutral grey.",
+        "section": "colors"
+      },
+      {
+        "name": "The Readable Ink Rule",
+        "body": "Text on white is gray-500 or darker (at least 4.5:1). White text sits only on the deep shades (blue-600/700, green-700, red-700, amber-700); never white on amber-500, green-500 or any 300-or-lighter shade.",
+        "section": "colors"
+      },
+      {
+        "name": "The Biggest Number Wins Rule",
+        "body": "On any money screen, the amount the cashier must act on is the largest and boldest text. Labels next to numbers stay small.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Numbers Rule",
+        "body": "Prices, totals, quantities and clocks use tabular figures (`tabular-nums`) so columns line up and digits do not jump while they change.",
+        "section": "typography"
+      },
+      {
+        "name": "The No-Mouse Rule",
+        "body": "Layout order follows typing order: search, then Enter, then quantity, then Enter, then the next item, then Ctrl+Enter to save. Focus moves on its own to the next place the user types.",
+        "section": "layout"
+      },
+      {
+        "name": "The Border-First Rule",
+        "body": "Every card and input has a visible border, so the layout still reads when shadows are faint on cheap counter monitors.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** show the shortcut key on every action button and keep a one-line key hint on every entry page.",
+      "**Do** use `variant=\"success\"` for Save/Create/Submit, `outline` for Export/Edit/Delete/Cancel, and `icon-sm` outline buttons with a `title` for row actions.",
+      "**Do** keep text on white at gray-500 or darker, and put white text only on the 600/700 shades.",
+      "**Do** give every colour a `dark:` partner: white becomes gray-800, gray-900 text becomes gray-100, gray-200 borders become gray-700.",
+      "**Do** use `tabular-nums` for money, quantities and times."
+    ],
+    "donts": [
+      "**Don't** use a status colour for decoration, or two status colours for the same meaning.",
+      "**Don't** put white text on amber-500, green-500 or any 300-or-lighter shade, and don't put light-grey text (gray-400 or lighter) on white.",
+      "**Don't** make a button look like a label: every button has a filled background or a visible 2px border.",
+      "**Don't** rely on the shadcn theme tokens (`bg-primary`, `text-muted-foreground`, `bg-accent`, `bg-card`) until they are fixed. In `src/app/globals.css` they hold bare HSL numbers (for example `30 45% 50%`) that are passed straight to Tailwind as colours, so the browser ignores them. Use explicit Tailwind palette colours instead.",
+      "**Don't** expect the font to change by editing `--font-sans` alone: it points to `--font-geist-sans`, which is never loaded, while the root layout loads Inter as `--font-inter`. Fixing it means pointing `--font-sans` at `--font-inter` and checking pages afterwards."
+    ]
+  }
+}
