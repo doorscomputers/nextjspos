@@ -412,6 +412,14 @@ function SidebarComponent({ isOpen }: { isOpen: boolean }) {
           permission: PERMISSIONS.SELL_CREATE,
         },
         {
+          // Same menu key and permission as Point of Sale: shown to exactly the same people
+          name: "Point of Sale (Tablet)",
+          href: "/dashboard/pos-tablet",
+          icon: ShoppingCartIcon,
+          key: "point_of_sale",
+          permission: PERMISSIONS.SELL_CREATE,
+        },
+        {
           name: "Begin Shift",
           href: "/dashboard/shifts/begin",
           icon: ShoppingCartIcon,

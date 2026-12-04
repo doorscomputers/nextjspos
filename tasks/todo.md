@@ -1,3 +1,29 @@
+# Tablet POS page, without touching the live POS (2026-12-05)
+
+Owner: the live POS must not be put at risk. Build a separate tablet/phone POS page and leave `src/app/dashboard/pos/page.tsx` unchanged.
+
+Checked first: production (Vercel project `nextjspos`) deploys `master` (8b76d55c). None of the POS changes from steps 1-4 are on master; they live only on `tier2-security-fixes`.
+
+- [x] Independent bug review of the steps 1-4 POS changes (diff vs master) before anything is merged; fix any real bug found.
+- [x] New page `src/app/dashboard/pos-tablet/page.tsx`: a copy of the POS page (same sale, stock, payment, offline-queue and shift logic, same API calls), so no new money logic is written. Only layout/touch classes differ:
+  - header, search row, customer row and footer wrap instead of running off screen;
+  - search box min width = 22rem or the full row, whichever is smaller;
+  - tablets (768px+): cart left, payment right; phones (<768px): cart on top, payment below, area scrolls;
+  - payment dialog 1 column on phones, 2 from 768px;
+  - bigger touch targets on touch screens (cart +/- buttons, customer row pickers);
+  - "Access Restricted" card full width up to 500px.
+- [x] Sidebar: one new menu item "Point of Sale (Tablet)" under POS & Sales, same permission and same menu key as the normal POS (same people see it). No other sidebar change.
+- [x] Type-check + lint both pages (new page must add no new error kinds beyond the copied file's old ones), commit, push (branch only, not master).
+
+## Review
+- Review (separate reviewer, unanchored): no blockers in the steps 1-4 POS changes: no double sale, no stale-cart scan, no crash, no hooks or ASI problem, no new type errors. Two small fixes applied to the POS on this branch: holding Ctrl+Enter no longer re-presses Complete Sale (`e.repeat` guard), and Ctrl+S works with Caps Lock on.
+- New `src/app/dashboard/pos-tablet/page.tsx`: copy of the POS. Proven by diff: apart from a header comment and the component name, every difference is a className (layout/touch size). Sale, stock, payment, shift and offline-queue code is identical.
+- Sidebar: one new child "Point of Sale (Tablet)" with the same menu key `point_of_sale` and permission `SELL_CREATE` as the POS. Active-menu check uses exact paths, so the two items do not both highlight.
+- Checks: POS 7 type errors / 94 lint errors (same as before); tablet page 7 / 94 (identical copy); Sidebar 2 / 8 (same as before).
+- Nothing merged to master: production is unchanged. Not browser-tested here (local dev uses the production DB).
+- Known: Begin Shift still sends the cashier to the normal POS; open the tablet POS from the menu.
+
+
 # POS document, step 5 of the audit (2026-12-05)
 
 Write `DESIGN.md` (design rules for people and AI) from the code that is live now. No app code changes.

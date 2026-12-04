@@ -490,7 +490,7 @@ export default function POSEnhancedPage() {
       // (the search box has focus almost all the time). Other keys are left to the box.
       const target = e.target as HTMLElement
       const isInputField = target.tagName === 'INPUT' || target.tagName === 'TEXTAREA'
-      const isShortcutKey = /^F\d{1,2}$/.test(e.key) || e.altKey || (e.ctrlKey && (e.key === 's' || e.key === 'Enter'))
+      const isShortcutKey = /^F\d{1,2}$/.test(e.key) || e.altKey || (e.ctrlKey && (e.key.toLowerCase() === 's' || e.key === 'Enter'))
 
       if (isInputField && !isShortcutKey) {
         return
@@ -499,6 +499,7 @@ export default function POSEnhancedPage() {
       // Ctrl+Enter - Complete Sale (presses the real button: same checks, no-op while disabled)
       if (e.ctrlKey && e.key === 'Enter') {
         e.preventDefault()
+        if (e.repeat) return // holding the keys must not press Complete Sale again
         const completeSaleButton = document.getElementById('pos-complete-sale') as HTMLButtonElement | null
         completeSaleButton?.click()
         return
@@ -542,7 +543,7 @@ export default function POSEnhancedPage() {
 
 
       // Ctrl+S - Focus Search Field
-      if (e.ctrlKey && e.key === 's') {
+      if (e.ctrlKey && e.key.toLowerCase() === 's') {
         e.preventDefault()
         if (barcodeInputRef.current) {
           barcodeInputRef.current.focus()
