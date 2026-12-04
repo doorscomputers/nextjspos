@@ -475,16 +475,29 @@ export default function POSEnhancedPage() {
   // Keyboard shortcuts
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      // IMPORTANT: Disable ALL shortcuts when dialogs are open
-      if (showSerialNumberDialog || showPaymentModal) {
+      // F5 must never reload the page: the cart lives only in memory.
+      if (e.key === 'F5') e.preventDefault()
+
+      // IMPORTANT: Disable ALL shortcuts when any dialog is open
+      if (showSerialNumberDialog || showPaymentModal || document.querySelector('[role="dialog"], [role="alertdialog"]')) {
         return
       }
 
-      // Don't trigger shortcuts when typing in input/textarea (except Ctrl+S)
+      // Function keys, Alt+letter, Ctrl+S and Ctrl+Enter work even while typing
+      // (the search box has focus almost all the time). Other keys are left to the box.
       const target = e.target as HTMLElement
       const isInputField = target.tagName === 'INPUT' || target.tagName === 'TEXTAREA'
+      const isShortcutKey = /^F\d{1,2}$/.test(e.key) || e.altKey || (e.ctrlKey && (e.key === 's' || e.key === 'Enter'))
 
-      if (isInputField && !(e.ctrlKey && e.key === 's')) {
+      if (isInputField && !isShortcutKey) {
+        return
+      }
+
+      // Ctrl+Enter - Complete Sale (presses the real button: same checks, no-op while disabled)
+      if (e.ctrlKey && e.key === 'Enter') {
+        e.preventDefault()
+        const completeSaleButton = document.getElementById('pos-complete-sale') as HTMLButtonElement | null
+        completeSaleButton?.click()
         return
       }
 
@@ -833,7 +846,7 @@ export default function POSEnhancedPage() {
     setRemarks('')
     setShowHoldDialog(false)
 
-    alert('Transaction held successfully!')
+    toast.success('Transaction held')
   }
 
   const retrieveHeldTransaction = (transaction: any) => {
@@ -853,7 +866,7 @@ export default function POSEnhancedPage() {
     localStorage.setItem('heldTransactions', JSON.stringify(updated))
 
     setShowHeldTransactions(false)
-    alert('Transaction retrieved!')
+    toast.success('Transaction retrieved')
   }
 
   // Search for products by SKU or name (returns ALL matches)
@@ -892,11 +905,11 @@ export default function POSEnhancedPage() {
         if (cart.length > 0) {
           const lastIndex = cart.length - 1
           updateQuantity(lastIndex, qty)
-          alert(`Quantity updated to ${qty} for last item`)
+          toast.success(`Quantity updated to ${qty} for last item`)
         } else {
           // Store multiplier for next product
           setQuantityMultiplier(qty)
-          alert(`Next product will be added with quantity: ${qty}`)
+          toast.success(`Next product will be added with quantity: ${qty}`)
         }
       } else {
         setError('Invalid quantity. Use format: *5 for quantity 5')
@@ -1545,7 +1558,7 @@ export default function POSEnhancedPage() {
         { queueIfOffline: false }
       )
 
-      alert(`Cash In recorded: ₱${parseFloat(cashIOAmount).toFixed(2)}`)
+      toast.success(`Cash In recorded: ₱${parseFloat(cashIOAmount).toFixed(2)}`)
       setShowCashInDialog(false)
       setCashIOAmount('')
       setCashIORemarks('')
@@ -1553,7 +1566,7 @@ export default function POSEnhancedPage() {
       console.error('[Cash In Exception]:', err)
       const errorMessage = err.message || 'Failed to record cash in'
       setError(errorMessage)
-      alert(`Cash In Error: ${errorMessage}`)
+      toast.error(`Cash In Error: ${errorMessage}`, { duration: 8000 })
     } finally {
       cashIOSubmittingRef.current = false
       setCashIOSubmitting(false)
@@ -1633,7 +1646,7 @@ export default function POSEnhancedPage() {
         { queueIfOffline: false }
       )
 
-      alert(`${label} recorded: ₱${parseFloat(cashIOAmount).toFixed(2)}`)
+      toast.success(`${label} recorded: ₱${parseFloat(cashIOAmount).toFixed(2)}`)
       setShowCashOutDialog(false)
       setShowFloatPulloutDialog(false)
       setCashIOAmount('')
@@ -1642,7 +1655,7 @@ export default function POSEnhancedPage() {
       console.error(`[${label} Exception]:`, err)
       const errorMessage = err.message || `Failed to record ${label.toLowerCase()}`
       setError(errorMessage)
-      alert(`${label} Error: ${errorMessage}`)
+      toast.error(`${label} Error: ${errorMessage}`, { duration: 8000 })
     } finally {
       cashIOSubmittingRef.current = false
       setCashIOSubmitting(false)
@@ -1807,10 +1820,14 @@ export default function POSEnhancedPage() {
         ? '✅ All items are available in stock!'
         : '⚠️ Some items may be out of stock - please verify quantities'
 
-      alert(`Quotation ${quotation.quotationNumber} loaded successfully!\n\n${statusMsg}`)
+      if (stockStatus.allItemsAvailable) {
+        toast.success(`Quotation ${quotation.quotationNumber} loaded`, { description: statusMsg })
+      } else {
+        toast.warning(`Quotation ${quotation.quotationNumber} loaded`, { description: statusMsg, duration: 10000 })
+      }
     } catch (err: any) {
       console.error('Error loading quotation:', err)
-      alert(`Error loading quotation: ${err.message}`)
+      toast.error(`Error loading quotation: ${err.message}`, { duration: 8000 })
     } finally {
       setLoadingQuotation(false) // End loading state
     }
@@ -1847,12 +1864,12 @@ export default function POSEnhancedPage() {
       const data = await res.json()
       console.log('[POS] Delete success:', data)
 
-      alert('Quotation deleted successfully!')
+      toast.success('Quotation deleted')
       await fetchQuotations() // Refresh the list
     } catch (err: any) {
       console.error('[POS] Error deleting quotation:', err)
       setError(err.message || 'Failed to delete quotation')
-      alert(`Error: ${err.message || 'Failed to delete quotation'}`)
+      toast.error(`Error: ${err.message || 'Failed to delete quotation'}`, { duration: 8000 })
     } finally {
       setLoading(false)
     }
@@ -1909,7 +1926,7 @@ export default function POSEnhancedPage() {
       setNewCustomerPhone('')
       setNewCustomerAddress('')
 
-      alert('Customer created successfully!')
+      toast.success('Customer created')
     } catch (err: any) {
       setError(err.message)
     }
@@ -2263,7 +2280,7 @@ export default function POSEnhancedPage() {
 
       // Also show a brief success message
       const message = `Sale completed! Invoice: ${data.invoiceNumber}`
-      setTimeout(() => alert(message), 100)
+      toast.success(message)
     } catch (err: any) {
       console.error('[POS] Sale submission failed:', err)
 
@@ -2516,15 +2533,7 @@ export default function POSEnhancedPage() {
           </div>
 
           <div className="flex items-center space-x-2 bg-blue-500/50 px-3 py-2 rounded-lg">
-            <span className="text-sm font-medium">
-              {new Date().toLocaleTimeString('en-US', {
-                timeZone: 'Asia/Manila',
-                hour: '2-digit',
-                minute: '2-digit',
-                second: '2-digit',
-                hour12: true
-              })}
-            </span>
+            <PosClock />
           </div>
         </div>
       </div>
@@ -2555,7 +2564,7 @@ export default function POSEnhancedPage() {
                       prev > 0 ? prev - 1 : searchResults.length - 1
                     )
                   }
-                } else if (e.key === 'Enter') {
+                } else if (e.key === 'Enter' && !e.ctrlKey) {
                   e.preventDefault()
                   if (showSearchDropdown && searchResults.length > 0) {
                     // Add selected product from dropdown
@@ -2767,7 +2776,7 @@ export default function POSEnhancedPage() {
           >
             📂 Load
           </Button>
-          <Button onClick={() => setShowHoldDialog(true)} className="h-12 px-4 bg-amber-500 hover:bg-amber-600 text-white">⏸️ Hold</Button>
+          <Button onClick={() => setShowHoldDialog(true)} className="h-12 px-4 bg-amber-500 hover:bg-amber-600 text-white" title="Hold Transaction (F5)" aria-keyshortcuts="F5">⏸️ Hold (F5)</Button>
           <Button
             onClick={() => setShowHeldTransactions(true)}
             className="h-12 px-4 bg-cyan-600 hover:bg-cyan-700 text-white disabled:opacity-50 disabled:cursor-not-allowed"
@@ -2789,7 +2798,7 @@ export default function POSEnhancedPage() {
 
       {/* Error Display */}
       {error && (
-        <div className="mx-4 mt-2 animate-blink rounded-lg border-2 border-red-700 bg-red-600 text-white text-sm font-semibold text-center py-3 shadow-[0_0_18px_rgba(220,38,38,0.75)]">
+        <div role="alert" className="mx-4 mt-2 animate-blink rounded-lg border-2 border-red-700 bg-red-600 text-white text-sm font-semibold text-center py-3 shadow-[0_0_18px_rgba(220,38,38,0.75)]">
           <div className="flex items-center justify-center gap-3 uppercase tracking-wide">
             <span className="text-xl">⚠️</span>
             <span>{error}</span>
@@ -2835,7 +2844,7 @@ export default function POSEnhancedPage() {
                           prev > 0 ? prev - 1 : customerSearchResults.length - 1
                         )
                       }
-                    } else if (e.key === 'Enter') {
+                    } else if (e.key === 'Enter' && !e.ctrlKey) {
                       e.preventDefault()
                       if (showCustomerDropdown && customerSearchResults[selectedCustomerIndex]) {
                         const customer = customerSearchResults[selectedCustomerIndex]
@@ -3317,7 +3326,7 @@ export default function POSEnhancedPage() {
               <div className="border-2 border-gray-300 rounded-lg p-3 bg-white">
                 <Label className="text-sm font-bold mb-2 block text-gray-700">💰 Discount Type</Label>
                 <Select value={discountType} onValueChange={(value) => setDiscountType(value)}>
-                  <SelectTrigger className="h-12 text-base border-2 border-gray-400">
+                  <SelectTrigger aria-label="Discount type" className="h-12 text-base border-2 border-gray-400">
                     <SelectValue placeholder="Select discount type" />
                   </SelectTrigger>
                   <SelectContent>
@@ -3333,6 +3342,7 @@ export default function POSEnhancedPage() {
                       value={seniorCitizenId}
                       onChange={(e) => setSeniorCitizenId(e.target.value)}
                       placeholder="Senior Citizen ID"
+                      aria-label="Senior Citizen ID"
                       className="h-10 text-base border-2 border-blue-400"
                     />
                     <Input
@@ -3340,6 +3350,7 @@ export default function POSEnhancedPage() {
                       value={seniorCitizenName}
                       onChange={(e) => setSeniorCitizenName(e.target.value)}
                       placeholder="Senior Citizen Name"
+                      aria-label="Senior Citizen Name"
                       className="h-10 text-base border-2 border-blue-400"
                     />
                   </div>
@@ -3351,6 +3362,7 @@ export default function POSEnhancedPage() {
                       value={pwdId}
                       onChange={(e) => setPwdId(e.target.value)}
                       placeholder="PWD ID"
+                      aria-label="PWD ID"
                       className="h-10 text-base border-2 border-blue-400"
                     />
                     <Input
@@ -3358,6 +3370,7 @@ export default function POSEnhancedPage() {
                       value={pwdName}
                       onChange={(e) => setPwdName(e.target.value)}
                       placeholder="PWD Name"
+                      aria-label="PWD Name"
                       className="h-10 text-base border-2 border-blue-400"
                     />
                   </div>
@@ -3399,11 +3412,12 @@ export default function POSEnhancedPage() {
 
                 {/* Cash Payment */}
                 <div>
-                  <Label className="text-base font-bold mb-1 block text-green-700">Cash Amount</Label>
+                  <Label htmlFor="pos-cash-amount" className="text-base font-bold mb-1 block text-green-700">Cash Amount</Label>
                   <Input
                     type="number"
                     min="0"
                     step="any"
+                    id="pos-cash-amount"
                     value={cashAmount}
                     onChange={(e) => {
                       const val = e.target.value
@@ -3418,9 +3432,9 @@ export default function POSEnhancedPage() {
 
                 {/* Digital Payment */}
                 <div>
-                  <Label className="text-base font-bold mb-1 block text-blue-700">Digital Payment</Label>
+                  <Label htmlFor="pos-digital-amount" className="text-base font-bold mb-1 block text-blue-700">Digital Payment</Label>
                   <Select value={digitalMethod} onValueChange={(value) => setDigitalMethod(value)}>
-                    <SelectTrigger className="h-10 text-base border-2 border-gray-400 mb-2">
+                    <SelectTrigger aria-label="Digital payment method" className="h-10 text-base border-2 border-gray-400 mb-2">
                       <SelectValue placeholder="Select payment method" />
                     </SelectTrigger>
                     <SelectContent>
@@ -3435,6 +3449,7 @@ export default function POSEnhancedPage() {
                     type="number"
                     min="0"
                     step="any"
+                    id="pos-digital-amount"
                     value={digitalAmount}
                     onChange={(e) => {
                       const val = e.target.value
@@ -3451,6 +3466,7 @@ export default function POSEnhancedPage() {
                       value={digitalReference}
                       onChange={(e) => setDigitalReference(e.target.value)}
                       placeholder="Reference Number"
+                      aria-label="Reference Number"
                       className="mt-2 h-10 text-base border-2 border-gray-300"
                     />
                   )}
@@ -3458,11 +3474,12 @@ export default function POSEnhancedPage() {
 
                 {/* Cheque Payment */}
                 <div>
-                  <Label className="text-base font-bold mb-1 block text-amber-700">Cheque Payment</Label>
+                  <Label htmlFor="pos-cheque-amount" className="text-base font-bold mb-1 block text-amber-700">Cheque Payment</Label>
                   <Input
                     type="number"
                     min="0"
                     step="any"
+                    id="pos-cheque-amount"
                     value={chequeAmount}
                     onChange={(e) => {
                       const val = e.target.value
@@ -3480,6 +3497,7 @@ export default function POSEnhancedPage() {
                         value={chequeNumber}
                         onChange={(e) => setChequeNumber(e.target.value)}
                         placeholder="Cheque Number"
+                        aria-label="Cheque Number"
                         className="mt-2 h-10 text-base border-2 border-gray-300"
                       />
                       <Input
@@ -3487,6 +3505,7 @@ export default function POSEnhancedPage() {
                         value={chequeBank}
                         onChange={(e) => setChequeBank(e.target.value)}
                         placeholder="Bank Name"
+                        aria-label="Bank Name"
                         className="mt-2 h-10 text-base border-2 border-gray-300"
                       />
                     </>
@@ -3627,10 +3646,12 @@ export default function POSEnhancedPage() {
             {/* Complete Sale Button */}
             <div className="p-3">
               <Button
+                id="pos-complete-sale"
                 className="w-full py-7 text-2xl font-bold bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white shadow-xl rounded-xl disabled:opacity-50 disabled:cursor-not-allowed"
                 size="lg"
                 onClick={handleCheckout}
                 disabled={cart.length === 0 || isSubmitting}
+                aria-keyshortcuts="Control+Enter"
               >
                 {isSubmitting ? (
                   <div className="flex items-center justify-center gap-3">
@@ -3638,7 +3659,10 @@ export default function POSEnhancedPage() {
                     <span>Processing Sale...</span>
                   </div>
                 ) : (
-                  <>✅ COMPLETE SALE</>
+                  <span className="flex items-center justify-center gap-3">
+                    ✅ COMPLETE SALE
+                    <kbd className="rounded-md border border-white/50 bg-white/15 px-2 py-0.5 font-mono text-sm font-semibold">Ctrl+Enter</kbd>
+                  </span>
                 )}
               </Button>
             </div>
@@ -4831,5 +4855,25 @@ export default function POSEnhancedPage() {
         </DialogContent>
       </Dialog>
     </div>
+  )
+}
+
+// Header clock: ticks every second on its own, so the big POS page does not redraw.
+function PosClock() {
+  const [now, setNow] = useState(() => new Date())
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 1000)
+    return () => clearInterval(id)
+  }, [])
+  return (
+    <span className="text-sm font-medium tabular-nums" suppressHydrationWarning>
+      {now.toLocaleTimeString('en-US', {
+        timeZone: 'Asia/Manila',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: true
+      })}
+    </span>
   )
 }

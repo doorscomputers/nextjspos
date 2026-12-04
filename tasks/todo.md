@@ -1,3 +1,23 @@
+# POS hardening, step 1 of the audit (2026-12-04)
+
+Audit: `.impeccable/audit/2026-12-04T01-54-01Z__src-app-dashboard-pos-page-tsx.md`. Only file touched: `src/app/dashboard/pos/page.tsx`. No sale/stock/money logic changes.
+
+- [x] F-keys + Alt+I/O work while typing in the search box (or any box); F5 never reloads the page (no lost cart). When another popup is open, F-keys do nothing (but F5 still can't reload).
+- [x] Ctrl+Enter = COMPLETE SALE (presses the real button, so it uses the same checks; does nothing while disabled/processing). Key shown on the button; F5 shown on Hold.
+- [x] Info pop-ups that stop scanning become small notices (toast): sale completed, held/retrieved, *qty set, cash in/out recorded, quotation loaded/deleted, customer created, and their error messages. Kept as pop-ups on purpose: "sale in progress" lock, sale failed/queued, invalid shift, and all "are you sure?" confirms.
+- [x] Payment, Senior/PWD, reference boxes get real labels for screen readers.
+- [x] Red error banner is announced (role="alert").
+- [x] Header clock ticks every second (own tiny component; the page does not redraw).
+- [x] Type-check (same 7 old errors before/after, none new) + lint (no new issues), then commit and push. `next build` skipped: the dev server was running on the same .next folder.
+
+## Review
+- Only `src/app/dashboard/pos/page.tsx` changed. No sale, stock or money logic touched.
+- Ctrl+Enter clicks the real COMPLETE SALE button, so it runs exactly the same checks (disabled when cart empty or while processing, duplicate-sale lock unchanged).
+- Ctrl+Enter in the search/customer box no longer also adds an item/customer (those Enter handlers now ignore Ctrl).
+- F-keys are ignored while any popup is open; F5 is always blocked from reloading.
+- Kept as pop-ups on purpose: invalid shift, sale in progress, sale failed/queued/maybe processed, all confirms.
+- Not tested in a browser: the local dev server points at the production database and POS needs an open shift. Test on a branch PC: F5 in search box -> Hold opens; Ctrl+Enter -> sale completes; clock ticks.
+
 # Mobile count: counts from earlier days are locked (2026-11-28)
 
 - [x] Rule isPastDayCount (Philippine day) in src/lib/mobileCountRules.ts + 2 tests (9/9 pass).
