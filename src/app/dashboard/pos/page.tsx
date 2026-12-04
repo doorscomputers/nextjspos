@@ -2479,7 +2479,7 @@ export default function POSEnhancedPage() {
           </div>
           <div className="flex flex-col space-y-1">
             {currentShift?.location?.name && (
-              <span className="text-xs bg-green-500 px-3 py-1 rounded-full font-medium text-center">
+              <span className="text-xs bg-green-700 px-3 py-1 rounded-full font-medium text-center">
                 📍 {currentShift.location.name}
               </span>
             )}
@@ -2493,11 +2493,11 @@ export default function POSEnhancedPage() {
                 ⏳ {queuedRequests} sale{queuedRequests > 1 ? 's' : ''} pending sync
               </span>
             ) : connectionStatus === 'offline' ? (
-              <span className="text-xs bg-red-500 px-3 py-1 rounded-full font-bold text-center">
+              <span className="text-xs bg-red-700 px-3 py-1 rounded-full font-bold text-center">
                 ⚠ Offline
               </span>
             ) : (
-              <span className="text-xs bg-blue-500/60 px-3 py-1 rounded-full font-medium text-center">
+              <span className="text-xs bg-blue-800/60 px-3 py-1 rounded-full font-medium text-center">
                 ● Online
               </span>
             )}
@@ -2505,16 +2505,16 @@ export default function POSEnhancedPage() {
         </div>
 
         {/* CENTER: Sales Information */}
-        <div className="flex items-center space-x-8 bg-blue-500/30 px-6 py-2 rounded-lg">
+        <div className="flex items-center space-x-8 bg-blue-800/30 px-6 py-2 rounded-lg">
           <div className="text-center">
-            <p className="text-xs text-blue-200">Last Sale</p>
+            <p className="text-xs text-blue-50">Last Sale</p>
             <p className="text-lg font-bold text-yellow-300">
               ₱{lastSaleAmount.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </p>
           </div>
           <div className="w-px h-10 bg-blue-400"></div>
           <div className="text-center">
-            <p className="text-xs text-blue-200">Today's Sales</p>
+            <p className="text-xs text-blue-50">Today's Sales</p>
             <p className="text-lg font-bold text-green-300">
               ₱{todaysSalesTotal.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </p>
@@ -2526,7 +2526,7 @@ export default function POSEnhancedPage() {
           <div className="flex items-center space-x-3">
             <div className="text-sm">
               <p className="font-semibold">Cashier: {session?.user?.name || 'Unknown'}</p>
-              <p className="text-xs text-blue-200">Shift: {currentShift.shiftNumber}</p>
+              <p className="text-xs text-blue-50">Shift: {currentShift.shiftNumber}</p>
             </div>
           </div>
 
@@ -2779,7 +2779,7 @@ export default function POSEnhancedPage() {
           >
             📂 Load Quote <Kbd>F3</Kbd>
           </Button>
-          <Button onClick={() => setShowHoldDialog(true)} className="h-12 px-4 bg-amber-500 hover:bg-amber-600 text-white" title="Hold Transaction (F5)" aria-keyshortcuts="F5">⏸️ Hold <Kbd>F5</Kbd></Button>
+          <Button onClick={() => setShowHoldDialog(true)} className="h-12 px-4 bg-amber-700 hover:bg-amber-800 text-white" title="Hold Transaction (F5)" aria-keyshortcuts="F5">⏸️ Hold <Kbd>F5</Kbd></Button>
           <Button
             onClick={() => setShowHeldTransactions(true)}
             className="h-12 px-4 bg-cyan-600 hover:bg-cyan-700 text-white disabled:opacity-50 disabled:cursor-not-allowed"
@@ -3005,7 +3005,7 @@ export default function POSEnhancedPage() {
               )}
             </h2>
             {cart.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-24 text-gray-400">
+              <div className="flex flex-col items-center justify-center py-24 text-gray-500">
                 <div className="text-8xl mb-6">🛒</div>
                 <p className="text-2xl font-medium">Empty Cart</p>
                 <p className="text-lg mt-2">Scan or search products to begin</p>
@@ -3022,12 +3022,12 @@ export default function POSEnhancedPage() {
                         <p className="font-bold text-lg truncate" title={item.name}>
                           {item.name}
                           {item.isFreebie && (
-                            <span className="ml-2 text-xs bg-green-500 text-white px-2 py-1 rounded">
+                            <span className="ml-2 text-xs bg-green-700 text-white px-2 py-1 rounded">
                               FREE
                             </span>
                           )}
                           {item.requiresSerial && (
-                            <span className="ml-2 text-xs bg-blue-500 text-white px-2 py-1 rounded">
+                            <span className="ml-2 text-xs bg-blue-700 text-white px-2 py-1 rounded">
                               SERIAL
                             </span>
                           )}
@@ -3055,7 +3055,7 @@ export default function POSEnhancedPage() {
                         />
                         <Button
                           size="sm"
-                          className="h-10 w-10 p-0 text-xl bg-green-500 hover:bg-green-600 text-white font-bold rounded-lg shadow"
+                          className="h-10 w-10 p-0 text-xl bg-green-600 hover:bg-green-700 text-white font-bold rounded-lg shadow"
                           onClick={() => updateQuantity(index, item.selectedUnitName ? item.displayQuantity + 1 : item.quantity + 1, item.selectedUnitName)}
                         >
                           +
@@ -3068,7 +3068,7 @@ export default function POSEnhancedPage() {
                       </div>
                       <div className="text-right min-w-[100px] shrink-0">
                         {/* Show original line total */}
-                        <p className={`font-bold text-xl ${item.itemDiscountAmount > 0 ? 'text-gray-400 line-through text-base' : 'text-blue-600'}`}>
+                        <p className={`font-bold text-xl ${item.itemDiscountAmount > 0 ? 'text-gray-500 line-through text-base' : 'text-blue-600'}`}>
                           ₱{(item.unitPrice * (item.displayQuantity && item.selectedUnitName ? item.displayQuantity : item.quantity)).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                         </p>
                         {/* Show discounted total if discount applied */}
@@ -3821,7 +3821,7 @@ export default function POSEnhancedPage() {
           </DialogHeader>
           <div className="max-h-96 overflow-y-auto">
             {heldTransactions.length === 0 ? (
-              <p className="text-center text-gray-400 py-8">
+              <p className="text-center text-gray-500 py-8">
                 No held transactions
               </p>
             ) : (
@@ -3842,7 +3842,7 @@ export default function POSEnhancedPage() {
                           </p>
                         )}
                         {trans.note && (
-                          <p className="text-xs text-gray-400 mt-1 italic">
+                          <p className="text-xs text-gray-500 mt-1 italic">
                             Note: {trans.note}
                           </p>
                         )}
@@ -3952,7 +3952,7 @@ export default function POSEnhancedPage() {
             <div className="rounded-md border-2 border-green-600 bg-green-50 p-3 text-sm font-bold text-green-900 dark:border-green-500 dark:bg-green-950 dark:text-green-100">
               This ADDS cash to your drawer. If cash is leaving the drawer, close this and use Cash Out.
             </div>
-            <div className="animate-cash-flash rounded-md bg-green-600 p-3 text-center text-base font-extrabold text-white dark:bg-green-500">
+            <div className="animate-cash-flash rounded-md bg-green-700 p-3 text-center text-base font-extrabold text-white dark:bg-green-700">
               ⬇️ CHECK: THIS IS CASH IN — MONEY GOES IN ⬇️
             </div>
             <div>
@@ -4057,7 +4057,7 @@ export default function POSEnhancedPage() {
               returning the beginning cash float. For petty cash, meals, fare or supplies,
               close this and use Cash Out.
             </div>
-            <div className="animate-cash-flash rounded-md bg-amber-600 p-3 text-center text-base font-extrabold text-white dark:bg-amber-500">
+            <div className="animate-cash-flash rounded-md bg-amber-700 p-3 text-center text-base font-extrabold text-white dark:bg-amber-700">
               🏦 CHECK: THIS IS FLOAT PULLOUT — NOT AN EXPENSE 🏦
             </div>
             <div>
@@ -4180,7 +4180,7 @@ export default function POSEnhancedPage() {
           )}
           <div className="max-h-96 overflow-y-auto">
             {quotations.length === 0 ? (
-              <p className="text-center text-gray-400 py-8">
+              <p className="text-center text-gray-500 py-8">
                 No saved quotations
               </p>
             ) : (
@@ -4206,7 +4206,7 @@ export default function POSEnhancedPage() {
                           {new Date(quot.quotationDate || quot.createdAt).toLocaleString('en-PH')}
                         </p>
                         {quot.notes && (
-                          <p className="text-xs text-gray-400 mt-1 italic">
+                          <p className="text-xs text-gray-500 mt-1 italic">
                             {quot.notes}
                           </p>
                         )}

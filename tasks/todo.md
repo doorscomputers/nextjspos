@@ -1,3 +1,21 @@
+# POS colorize, step 3 of the audit (2026-12-04)
+
+Only file: `src/app/dashboard/pos/page.tsx`. Same colours, a shade darker where text was too faint (WCAG AA: 4.5:1 normal text, 3:1 large text).
+
+- [x] Hold button: white on amber-500 (2.1:1) -> amber-700 (5.0:1), hover amber-800.
+- [x] Header chips: branch green-500 (2.3:1) -> green-700 (5.0:1); Offline red-500 (3.8:1) -> red-700; Online chip darker blue.
+- [x] Header small labels (Last Sale, Today's Sales, Shift): blue-200 (3.6:1) -> blue-50 (4.7:1+); sales box tint darker so the labels pass inside it too.
+- [x] Cart badges FREE / SERIAL: green-500 / blue-500 -> green-700 / blue-700; qty "+" button green-500 -> green-600 (large text, 3.3:1).
+- [x] Cash In / Float direction banners: green-600 / amber-600 (3.2-3.3:1) -> green-700 / amber-700 (light and dark mode).
+- [x] Faint grey text on white (empty cart, empty lists, notes, struck-through old price): gray-400 (2.5:1) -> gray-500 (4.8:1).
+- [x] Type-check + lint, commit, push.
+
+## Review
+- 19 class changes, colours only. Measured (Tailwind v4 values): white on amber-700 5.0, green-700 4.95, red-700 6.4, blue-700 6.8, green-600 3.2 (large "+" only), gray-500 on white 4.8, blue-50 on header blue 4.8-6.3. All pass WCAG AA.
+- Disabled "Credit sale" label left grey on purpose (disabled controls are exempt).
+- Type-check: same 7 old errors. Not browser-tested (dev server uses the production DB).
+
+
 # POS clarify, step 2 of the audit (2026-12-04)
 
 Only file: `src/app/dashboard/pos/page.tsx`. Words and labels only; no behaviour change.
