@@ -1,3 +1,27 @@
+# POS optimize, step 4 of the audit (2026-12-04)
+
+Only file: `src/app/dashboard/pos/page.tsx`. No sale/stock/money logic changes.
+
+Found:
+- The barcode-scanner listener keeps its typing buffer and the time of the last key in React state. Each key pressed anywhere on the page sets that state, so the whole 4,900-line page redraws, and the listener is removed and added again. Typing in the search box costs 2 full redraws per letter instead of 1.
+- Hidden bug from the same code: after a pause, the "clear buffer" only takes effect on the next redraw. So pressing Enter in a box that does not handle Enter itself (for example after typing a slow "100" in the discount box) sends the last character ("0") as a fake scan. That can open the product dropdown, or add a product whose name matches that one letter.
+- The product grid filter (`filteredProducts`) runs over every product on every redraw, even when the search and category did not change.
+
+Plan:
+- [x] Scanner buffer and last-key time move to `useRef` (no redraw per key). The listener is registered once (it re-registers only when a dialog opens or closes) and always calls the latest `handleBarcodeScanned` through a ref, so it never uses an old cart.
+- [x] Clear the buffer immediately after a pause (>100 ms), so a slow human Enter never fires a fake one-letter scan. Real scanners type in a few ms per key, so they still work exactly as before.
+- [x] Wrap `filteredProducts` in `useMemo` (recomputed only when products, category or search change) and lower-case the search once instead of 3 times per product.
+- [x] Not doing now: splitting the page into smaller memoised parts. That is a big rewrite of a live sales screen, and the two fixes above remove the per-key cost that the audit flagged.
+- [x] Type-check + lint (keep 7 / 94 old counts), commit, push.
+
+## Review
+- Scanner buffer and last-key time are now refs: a key press no longer redraws the page. Typing in the search box: 2 full redraws per letter -> 1. Keys pressed outside a text box: 1 redraw -> 0. The listener stays registered (re-added only when the payment or serial dialog opens or closes) and calls the newest `handleBarcodeScanned` through a ref.
+- Fake-scan bug fixed: after a pause the buffer clears at once, so a slow Enter no longer sends the last letter as a scan. Scanner input (a few ms per key) works the same; Enter in the search box still goes through the search box's own handler only.
+- `filteredProducts` is memoised on products, category and search.
+- Page split not done (too large a change for a live screen).
+- Type-check: same 7 old errors. Lint: same 94 old errors, warnings 4 -> 3. Not browser-tested (dev server uses the production DB).
+
+
 # POS colorize, step 3 of the audit (2026-12-04)
 
 Only file: `src/app/dashboard/pos/page.tsx`. Same colours, a shade darker where text was too faint (WCAG AA: 4.5:1 normal text, 3:1 large text).

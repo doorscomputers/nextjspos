@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useMemo } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import { useUserLocations } from '@/hooks/useUserLocations'
@@ -142,9 +142,12 @@ export default function POSEnhancedPage() {
   const [newCustomerPhone, setNewCustomerPhone] = useState('')
   const [newCustomerAddress, setNewCustomerAddress] = useState('')
 
-  // Barcode State
-  const [barcodeBuffer, setBarcodeBuffer] = useState('')
-  const [lastKeyTime, setLastKeyTime] = useState(Date.now())
+  // Barcode scanner buffer: refs, not state, so a key press does not redraw the whole page
+  const barcodeBufferRef = useRef('')
+  const lastKeyTimeRef = useRef(0)
+  // Always points at the newest handleBarcodeScanned (current cart, products), so the
+  // listener can stay registered instead of being re-added on every redraw
+  const handleBarcodeScannedRef = useRef<(barcode: string) => void>(() => {})
   const [quantityMultiplier, setQuantityMultiplier] = useState<number | null>(null)
 
   // Numeric Keypad State
@@ -621,23 +624,26 @@ export default function POSEnhancedPage() {
         return
       }
 
+      // A pause of more than 100 ms means a person is typing, not a scanner: start over now,
+      // so a slow Enter never sends the last typed letter as a fake scan
       const currentTime = Date.now()
-      if (currentTime - lastKeyTime > 100) {
-        setBarcodeBuffer('')
+      if (currentTime - lastKeyTimeRef.current > 100) {
+        barcodeBufferRef.current = ''
       }
-      setLastKeyTime(currentTime)
+      lastKeyTimeRef.current = currentTime
 
-      if (e.key === 'Enter' && barcodeBuffer.length > 0) {
-        handleBarcodeScanned(barcodeBuffer)
-        setBarcodeBuffer('')
+      if (e.key === 'Enter' && barcodeBufferRef.current.length > 0) {
+        const scanned = barcodeBufferRef.current
+        barcodeBufferRef.current = ''
+        handleBarcodeScannedRef.current(scanned)
       } else if (e.key.length === 1) {
-        setBarcodeBuffer(prev => prev + e.key)
+        barcodeBufferRef.current += e.key
       }
     }
 
     window.addEventListener('keypress', handleKeyPress)
     return () => window.removeEventListener('keypress', handleKeyPress)
-  }, [barcodeBuffer, lastKeyTime, showSerialNumberDialog, showPaymentModal])
+  }, [showSerialNumberDialog, showPaymentModal])
 
   const checkShift = async () => {
     try {
@@ -956,6 +962,9 @@ export default function POSEnhancedPage() {
       barcodeInputRef.current.focus()
     }
   }
+  useEffect(() => {
+    handleBarcodeScannedRef.current = handleBarcodeScanned
+  })
 
   // REMOVED: checkHasSerialNumbers function
   // No longer needed - user manually enters serial numbers as text
@@ -2354,18 +2363,22 @@ export default function POSEnhancedPage() {
   }
 
   // Filter products by category AND search term
-  const filteredProducts = products.filter((p) => {
-    // Category filter
-    const matchesCategory = selectedCategory === 'all' || p.categoryId?.toString() === selectedCategory
+  // Recomputed only when products, category or search change (not on every redraw)
+  const filteredProducts = useMemo(() => {
+    const searchLower = searchTerm.toLowerCase()
+    return products.filter((p) => {
+      // Category filter
+      const matchesCategory = selectedCategory === 'all' || p.categoryId?.toString() === selectedCategory
 
-    // Search filter (if search term exists)
-    const matchesSearch = !searchTerm ||
-      p.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      p.sku?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      p.variations?.some((v: any) => v.sku?.toLowerCase().includes(searchTerm.toLowerCase()))
+      // Search filter (if search term exists)
+      const matchesSearch = !searchTerm ||
+        p.name?.toLowerCase().includes(searchLower) ||
+        p.sku?.toLowerCase().includes(searchLower) ||
+        p.variations?.some((v: any) => v.sku?.toLowerCase().includes(searchLower))
 
-    return matchesCategory && matchesSearch
-  })
+      return matchesCategory && matchesSearch
+    })
+  }, [products, selectedCategory, searchTerm])
 
   // Pagination calculations
   const indexOfLastProduct = currentPage * itemsPerPage
