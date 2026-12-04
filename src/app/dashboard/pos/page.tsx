@@ -2475,11 +2475,9 @@ export default function POSEnhancedPage() {
         {/* LEFT: Company Info & Terminal */}
         <div className="flex items-center space-x-6">
           <div>
-            <h1 className="text-xl font-bold">PciNet Computer</h1>
-            <p className="text-sm text-blue-200">Trading and Services</p>
+            <h1 className="text-xl font-bold">{(session?.user as { businessName?: string } | undefined)?.businessName || 'PCINET'}</h1>
           </div>
           <div className="flex flex-col space-y-1">
-            <span className="text-sm bg-blue-500 px-4 py-1 rounded-full font-medium">Terminal #1</span>
             {currentShift?.location?.name && (
               <span className="text-xs bg-green-500 px-3 py-1 rounded-full font-medium text-center">
                 📍 {currentShift.location.name}
@@ -2540,14 +2538,15 @@ export default function POSEnhancedPage() {
 
       {/* Product Search Bar (Top) */}
       <div className="px-4 py-3 bg-white border-b shadow-sm">
-        <div className="flex items-center gap-3">
-          <div className="flex-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex-1 min-w-[22rem]">
             <Input
               ref={barcodeInputRef}
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="🔍 Scan barcode or search product (SKU, Name)... Press Ctrl+S to focus"
+              placeholder="🔍 Scan barcode or search product (SKU, Name)"
+              aria-describedby="pos-key-hints"
               className="text-xl h-14 font-semibold border-2 border-blue-400 focus:border-blue-600"
               onKeyDown={(e) => {
                 if (e.key === 'ArrowDown') {
@@ -2587,6 +2586,10 @@ export default function POSEnhancedPage() {
                 }
               }}
             />
+            <p id="pos-key-hints" className="mt-1.5 text-xs text-gray-600">
+              <span className="font-semibold text-gray-700">Keys:</span>{' '}
+              ↑↓ pick · Enter add · *5 Enter = qty 5 · Ctrl+S search · F2 save quote · F3 load quote · F5 hold · F6 retrieve · F7 exchange · Alt+I cash in · Alt+O cash out · <span className="font-semibold text-gray-700">Ctrl+Enter complete sale</span>
+            </p>
             {quantityMultiplier && (
               <p className="text-sm text-green-600 mt-1 font-semibold">
                 ✓ Next product will be added with quantity: {quantityMultiplier}
@@ -2687,10 +2690,10 @@ export default function POSEnhancedPage() {
               }
             }}
             className="h-12 px-4 bg-green-600 hover:bg-green-700 text-white disabled:opacity-50 disabled:cursor-not-allowed"
-            title={cart.length > 0 ? "Complete or clear current sale first" : "Cash In"}
+            title={cart.length > 0 ? "Complete or clear current sale first" : "Cash In (Alt+I)"}
             disabled={cart.length > 0}
           >
-            💵 Cash In
+            💵 Cash In <Kbd>Alt+I</Kbd>
           </Button>
           <Button
             onClick={() => {
@@ -2710,10 +2713,10 @@ export default function POSEnhancedPage() {
               }
             }}
             className="h-12 px-4 bg-red-600 hover:bg-red-700 text-white disabled:opacity-50 disabled:cursor-not-allowed"
-            title={cart.length > 0 ? "Complete or clear current sale first" : "Cash Out"}
+            title={cart.length > 0 ? "Complete or clear current sale first" : "Cash Out (Alt+O)"}
             disabled={cart.length > 0}
           >
-            💸 Cash Out
+            💸 Cash Out <Kbd>Alt+O</Kbd>
           </Button>
           <Button
             onClick={() => {
@@ -2767,23 +2770,23 @@ export default function POSEnhancedPage() {
                 </span>
               ) : null
             })()}
-          </Button>          <Button onClick={() => { if (cart.length === 0) { setError('Cart is empty'); setTimeout(() => setError(''), 3000); return; } setShowQuotationDialog(true); }} className="h-12 px-4 bg-purple-600 hover:bg-purple-700 text-white">📋 Save</Button>
+          </Button>          <Button onClick={() => { if (cart.length === 0) { setError('Cart is empty'); setTimeout(() => setError(''), 3000); return; } setShowQuotationDialog(true); }} title="Save Quotation (F2)" aria-keyshortcuts="F2" className="h-12 px-4 bg-purple-600 hover:bg-purple-700 text-white">📋 Save Quote <Kbd>F2</Kbd></Button>
           <Button
             onClick={() => setShowSavedQuotations(true)}
             className="h-12 px-4 bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-50 disabled:cursor-not-allowed"
-            title={cart.length > 0 ? "Complete or clear current sale first" : "Load Quotation"}
+            title={cart.length > 0 ? "Complete or clear current sale first" : "Load Quotation (F3)"}
             disabled={cart.length > 0}
           >
-            📂 Load
+            📂 Load Quote <Kbd>F3</Kbd>
           </Button>
-          <Button onClick={() => setShowHoldDialog(true)} className="h-12 px-4 bg-amber-500 hover:bg-amber-600 text-white" title="Hold Transaction (F5)" aria-keyshortcuts="F5">⏸️ Hold (F5)</Button>
+          <Button onClick={() => setShowHoldDialog(true)} className="h-12 px-4 bg-amber-500 hover:bg-amber-600 text-white" title="Hold Transaction (F5)" aria-keyshortcuts="F5">⏸️ Hold <Kbd>F5</Kbd></Button>
           <Button
             onClick={() => setShowHeldTransactions(true)}
             className="h-12 px-4 bg-cyan-600 hover:bg-cyan-700 text-white disabled:opacity-50 disabled:cursor-not-allowed"
-            title={cart.length > 0 ? "Complete or clear current sale first" : "Retrieve Held Transaction"}
+            title={cart.length > 0 ? "Complete or clear current sale first" : "Retrieve Held Transaction (F6)"}
             disabled={cart.length > 0}
           >
-            ▶️ Retrieve
+            ▶️ Retrieve <Kbd>F6</Kbd>
           </Button>
           <Button
             onClick={() => setShowExchangeDialog(true)}
@@ -2791,7 +2794,7 @@ export default function POSEnhancedPage() {
             title={cart.length > 0 ? "Complete or clear current sale first" : "Process Exchange (F7)"}
             disabled={cart.length > 0}
           >
-            🔄 Exchange
+            🔄 Exchange <Kbd>F7</Kbd>
           </Button>
         </div>
       </div>
@@ -3661,7 +3664,7 @@ export default function POSEnhancedPage() {
                 ) : (
                   <span className="flex items-center justify-center gap-3">
                     ✅ COMPLETE SALE
-                    <kbd className="rounded-md border border-white/50 bg-white/15 px-2 py-0.5 font-mono text-sm font-semibold">Ctrl+Enter</kbd>
+                    <Kbd className="text-sm">Ctrl+Enter</Kbd>
                   </span>
                 )}
               </Button>
@@ -4875,5 +4878,14 @@ function PosClock() {
         hour12: true
       })}
     </span>
+  )
+}
+
+// Keyboard shortcut chip shown on buttons (sits on coloured button backgrounds).
+function Kbd({ children, className = '' }: { children: React.ReactNode; className?: string }) {
+  return (
+    <kbd className={`ml-1 rounded border border-white/50 bg-white/15 px-1.5 py-0.5 font-mono text-xs font-semibold ${className}`}>
+      {children}
+    </kbd>
   )
 }

@@ -1,3 +1,21 @@
+# POS clarify, step 2 of the audit (2026-12-04)
+
+Only file: `src/app/dashboard/pos/page.tsx`. Words and labels only; no behaviour change.
+
+- [x] Every toolbar button shows its key: Save Quote F2, Load Quote F3, Retrieve F6, Exchange F7, Cash In Alt+I, Cash Out Alt+O. "Save"/"Load" renamed "Save Quote"/"Load Quote" (they were unclear).
+- [x] One hint line under the search box listing the keys (Enter, arrows, *5 qty, Ctrl+S, F2/F3/F5/F6/F7, Alt+I/O, Ctrl+Enter). Search placeholder shortened (the hint line now carries the keys).
+- [x] Header: business name from the account (session) instead of hard-coded "PciNet Computer / Trading and Services".
+- [x] Remove the fake "Terminal #1" chip (there is no terminal number in the system; the branch chip already shows where you are).
+- [x] Type-check + lint, commit, push.
+
+## Review
+- Keys shown as small chips on Save Quote, Load Quote, Hold, Retrieve, Exchange, Cash In, Cash Out, and Complete Sale; same keys in each button's tooltip.
+- Key-hint line under the search box (linked to the search box for screen readers).
+- Header shows the business name from the login session (falls back to PCINET until the next login). "Terminal #1" removed (owner approved).
+- The search/toolbar row may now wrap to a second line instead of squeezing the search box (min 22rem) when the screen is narrow.
+- Type-check: same 7 old errors. Lint: same 94 old issues. Not browser-tested (dev server uses the production DB).
+
+
 # POS hardening, step 1 of the audit (2026-12-04)
 
 Audit: `.impeccable/audit/2026-12-04T01-54-01Z__src-app-dashboard-pos-page-tsx.md`. Only file touched: `src/app/dashboard/pos/page.tsx`. No sale/stock/money logic changes.
