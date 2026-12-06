@@ -1,3 +1,15 @@
+# Viber summary of count sessions (2026-12-06)
+
+Goal: no more opening each session and copy-pasting. One tab gives ready-to-paste Viber text per count session for the chosen day.
+
+- [x] `src/lib/countSessionReview.ts`: add `startedAt` / `submittedAt` of the session to each Mismatch Report row (all 3 users of the report pick fields by name, so nothing else changes; the phone report stays blind).
+- [x] `src/app/dashboard/physical-count-sessions/mismatch/page.tsx`: new 4th folder tab "Viber message". Uses the same Branch + Date filters. One message box per session, same wording as today; "match sa System Count" when all items match, otherwise the list of mismatched items (System / Counted / difference). Buttons: Copy (per session) and Copy all (Alt+C).
+- [x] Type-check (no new errors), lint OK, commit, push.
+
+## Review
+- Previewed with live data for 2026-12-06: #12 Bambang 21 items, #13 Tuguegarao 23, #14 Main Warehouse 16 — all match, same times as the sessions list.
+- No database or permission change. Same access as the Count Mismatch Report.
+
 # Critique fix 5 of 5: final check of the TEST copy (2026-12-06)
 
 - [x] Independent final review of the whole test page vs live (steps 1-4). Verdict: no crash, lost-sale or wrong-total bug.
