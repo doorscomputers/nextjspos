@@ -97,6 +97,14 @@ export default function POSTestPage() {
   // Salesperson / Category lists opened by Alt+P / Alt+C
   const [salesSelectOpen, setSalesSelectOpen] = useState(false)
   const [categorySelectOpen, setCategorySelectOpen] = useState(false)
+  // Cart line just added/increased: scrolled into view and flashed briefly
+  const [flashLine, setFlashLine] = useState<{ index: number; at: number } | null>(null)
+  useEffect(() => {
+    if (!flashLine) return
+    document.getElementById(`pos-cart-line-${flashLine.index}`)?.scrollIntoView({ block: 'nearest' })
+    const timer = setTimeout(() => setFlashLine(null), 1000)
+    return () => clearTimeout(timer)
+  }, [flashLine])
   const [showHeldTransactions, setShowHeldTransactions] = useState(false)
   const [showNumericKeypad, setShowNumericKeypad] = useState(false)
   const [showPaymentModal, setShowPaymentModal] = useState(false)
@@ -489,7 +497,8 @@ export default function POSTestPage() {
       if (e.key === 'F5') e.preventDefault()
 
       // IMPORTANT: Disable ALL shortcuts when any dialog is open
-      if (showSerialNumberDialog || showPaymentModal || document.querySelector('[role="dialog"], [role="alertdialog"]')) {
+      // (an open Salesperson/Category list counts too: role="listbox")
+      if (showSerialNumberDialog || showPaymentModal || document.querySelector('[role="dialog"], [role="alertdialog"], [role="listbox"]')) {
         return
       }
 
@@ -876,7 +885,7 @@ export default function POSTestPage() {
     setSeniorCitizenName('')
     setPwdId('')
     setPwdName('')
-    setSelectedCustomerCategory('')
+    // Customer category is kept, same as Salesperson (the held sale stores its own)
     setHoldNote('')
     setRemarks('')
     setShowHoldDialog(false)
@@ -1102,6 +1111,7 @@ export default function POSTestPage() {
         newCart[existingIndex].serialNumbers = []
       }
       setCart(newCart)
+      setFlashLine({ index: existingIndex, at: Date.now() })
       // Focus back to search input for quick scanning
       setTimeout(() => barcodeInputRef.current?.focus(), 50)
     } else {
@@ -1144,6 +1154,7 @@ export default function POSTestPage() {
           notForSelling: product.notForSelling || false,
         },
       ])
+      setFlashLine({ index: cart.length, at: Date.now() })
       // Focus back to search input for quick scanning
       setTimeout(() => barcodeInputRef.current?.focus(), 50)
     }
@@ -2055,7 +2066,8 @@ export default function POSTestPage() {
         return
       }
 
-      if (totalPayments < totalDue) {
+      // Compare in whole centavos: 31451.76 typed must equal a computed 31451.760000000002
+      if (Math.round(totalPayments * 100) < Math.round(totalDue * 100)) {
         setError(`Insufficient payment. Due: ₱${totalDue.toFixed(2)}, Paid: ₱${totalPayments.toFixed(2)}`)
         return
       }
@@ -3033,14 +3045,14 @@ export default function POSTestPage() {
           </div>
 
           {/* Cart Items - EXPANDED TO FILL MOST OF SIDEBAR */}
-          <div className="flex-1 overflow-y-auto p-4">
-            <h2 className="font-bold text-xl mb-4 flex items-center justify-between border-b pb-3">
-              <span>🛒 Cart Items ({cart.length})</span>
+          <div className="flex-1 overflow-y-auto p-3">
+            <h2 className="font-bold text-base mb-2 flex items-center justify-between border-b pb-2 text-gray-800">
+              <span>Cart · {cart.length} {cart.length === 1 ? 'line' : 'lines'}</span>
               {cart.length > 0 && (
                 <Button
                   size="sm"
-                  variant="ghost"
-                  className="text-red-500 hover:text-red-700 text-sm"
+                  variant="outline"
+                  className="h-7 text-sm text-red-700 hover:border-red-500 hover:bg-red-50"
                   onClick={() => setShowClearCartConfirm(true)}
                 >
                   Clear All
@@ -3048,101 +3060,48 @@ export default function POSTestPage() {
               )}
             </h2>
             {cart.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-24 text-gray-500">
-                <div className="text-8xl mb-6">🛒</div>
-                <p className="text-2xl font-medium">Empty Cart</p>
-                <p className="text-lg mt-2">Scan or search products to begin</p>
+              <div className="rounded-lg border-2 border-dashed border-gray-300 px-4 py-10 text-center text-gray-600">
+                <p className="text-lg font-semibold text-gray-800">Cart is empty</p>
+                <p className="mt-1 text-sm">Scan a barcode, or type a name and press Enter</p>
               </div>
             ) : (
-              <div className="space-y-4">
+              <div className="divide-y divide-gray-200 rounded-lg border border-gray-300 bg-white">
                 {cart.map((item, index) => (
                   <div
                     key={index}
-                    className="flex flex-col gap-3 p-4 bg-gradient-to-r from-blue-50 to-white rounded-xl border-2 border-blue-200 shadow-md hover:shadow-lg transition-all"
+                    id={`pos-cart-line-${index}`}
+                    className={`flex flex-col gap-1 px-3 py-2 transition-colors duration-700 ${flashLine?.index === index ? 'bg-blue-100' : 'bg-white'}`}
                   >
-                    <div className="flex items-center gap-3 overflow-hidden">
+                    <div className="flex items-center gap-2 overflow-hidden">
                       <div className="flex-1 min-w-0 overflow-hidden">
-                        <p className="font-bold text-lg truncate" title={item.name}>
+                        <p className="font-semibold text-base text-gray-900 truncate" title={item.name}>
                           {item.name}
                           {item.isFreebie && (
-                            <span className="ml-2 text-xs bg-green-700 text-white px-2 py-1 rounded">
+                            <span className="ml-2 text-xs bg-green-700 text-white px-1.5 py-0.5 rounded">
                               FREE
                             </span>
                           )}
                           {item.requiresSerial && (
-                            <span className="ml-2 text-xs bg-blue-700 text-white px-2 py-1 rounded">
+                            <span className="ml-2 text-xs bg-blue-700 text-white px-1.5 py-0.5 rounded">
                               SERIAL
                             </span>
                           )}
                         </p>
-                        <p className="text-base font-semibold text-gray-600 mt-1">
+                    {/* Under the name: price, then discount + serial on the same line */}
+                    <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+                        <p className="text-sm text-gray-600 tabular-nums shrink-0">
                           ₱{item.unitPrice.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} × {item.displayQuantity || item.quantity} {item.selectedUnitName || ''}
                         </p>
-                      </div>
-                      <div className="flex items-center gap-2 shrink-0">
-                        {/* ALWAYS show +/- controls - they now work for both primary and sub-units */}
-                        <Button
-                          size="sm"
-                          className="h-10 w-10 p-0 text-xl bg-red-500 hover:bg-red-600 text-white font-bold rounded-lg shadow"
-                          onClick={() => updateQuantity(index, item.selectedUnitName ? item.displayQuantity - 1 : item.quantity - 1, item.selectedUnitName)}
-                        >
-                          −
-                        </Button>
-                        <Input
-                          type="number"
-                          value={item.selectedUnitName ? item.displayQuantity : item.quantity}
-                          onChange={(e) =>
-                            updateQuantity(index, parseInt(e.target.value) || 1, item.selectedUnitName)
-                          }
-                          className="w-20 text-center h-10 text-xl font-black border-2 border-blue-400 rounded-lg bg-white text-gray-900"
-                        />
-                        <Button
-                          size="sm"
-                          className="h-10 w-10 p-0 text-xl bg-green-600 hover:bg-green-700 text-white font-bold rounded-lg shadow"
-                          onClick={() => updateQuantity(index, item.selectedUnitName ? item.displayQuantity + 1 : item.quantity + 1, item.selectedUnitName)}
-                        >
-                          +
-                        </Button>
-                        {item.selectedUnitName && (
-                          <span className="text-sm font-semibold text-amber-700 ml-2">
-                            {item.selectedUnitName}
-                          </span>
-                        )}
-                      </div>
-                      <div className="text-right min-w-[100px] shrink-0">
-                        {/* Show original line total */}
-                        <p className={`font-bold text-xl ${item.itemDiscountAmount > 0 ? 'text-gray-500 line-through text-base' : 'text-blue-600'}`}>
-                          ₱{(item.unitPrice * (item.displayQuantity && item.selectedUnitName ? item.displayQuantity : item.quantity)).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                        </p>
-                        {/* Show discounted total if discount applied */}
-                        {item.itemDiscountAmount > 0 && (
-                          <p className="font-bold text-xl text-green-600">
-                            ₱{((item.unitPrice * (item.displayQuantity && item.selectedUnitName ? item.displayQuantity : item.quantity)) - item.itemDiscountAmount).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                          </p>
-                        )}
-                      </div>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        className="text-red-500 hover:bg-red-100 h-10 w-10 p-0 shrink-0"
-                        onClick={() => removeFromCart(index)}
-                        aria-label="Remove product from cart"
-                        title="Remove product from cart"
-                      >
-                        <Trash2 className="h-5 w-5" />
-                      </Button>
-                    </div>
-
                     {/* Per-Item Discount Controls */}
                     {!item.isFreebie && (
-                      <div className="mt-2 pt-2 border-t border-gray-200">
+                      <div className="flex-1 min-w-[220px]">
                         <div className="flex items-center gap-2">
-                          <span className="text-sm text-gray-600 font-medium">Discount:</span>
+                          <span className="text-xs text-gray-600 font-medium">Discount:</span>
                           <div className="flex items-center gap-1 flex-1">
                             <Button
                               size="sm"
                               variant={item.itemDiscountType === 'percentage' ? 'default' : 'outline'}
-                              className={`h-8 px-2 text-xs ${item.itemDiscountType === 'percentage' ? 'bg-orange-500 hover:bg-orange-600' : ''}`}
+                              className={`h-7 px-2 text-xs ${item.itemDiscountType === 'percentage' ? 'bg-orange-700 hover:bg-orange-800 text-white' : ''}`}
                               onClick={() => {
                                 if (item.itemDiscountType === 'percentage') {
                                   updateItemDiscount(index, null, 0)
@@ -3156,7 +3115,7 @@ export default function POSTestPage() {
                             <Button
                               size="sm"
                               variant={item.itemDiscountType === 'fixed' ? 'default' : 'outline'}
-                              className={`h-8 px-2 text-xs ${item.itemDiscountType === 'fixed' ? 'bg-orange-500 hover:bg-orange-600' : ''}`}
+                              className={`h-7 px-2 text-xs ${item.itemDiscountType === 'fixed' ? 'bg-orange-700 hover:bg-orange-800 text-white' : ''}`}
                               onClick={() => {
                                 if (item.itemDiscountType === 'fixed') {
                                   updateItemDiscount(index, null, 0)
@@ -3187,11 +3146,12 @@ export default function POSTestPage() {
                                   }
                                 }}
                                 placeholder="0"
-                                className="h-8 w-24 text-sm text-center border-orange-300 focus:border-orange-500"
+                                aria-label={`Discount for ${item.name}`}
+                                className="h-7 w-20 text-sm text-center tabular-nums border-orange-300 focus:border-orange-500"
                               />
                             )}
                             {item.itemDiscountAmount > 0 && (
-                              <span className="text-sm font-semibold text-orange-600 ml-2">
+                              <span className="text-sm font-semibold text-orange-700 ml-1 tabular-nums">
                                 -₱{item.itemDiscountAmount.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                               </span>
                             )}
@@ -3224,7 +3184,7 @@ export default function POSTestPage() {
                               />
                             </div>
                             {item.itemDiscountAmount > 0 && !item.itemRemark?.trim() && (
-                              <p className="text-xs text-red-500 mt-1 ml-16">
+                              <p className="text-xs text-red-700 mt-1 ml-16">
                                 Remark is required when discount is applied
                               </p>
                             )}
@@ -3329,32 +3289,90 @@ export default function POSTestPage() {
                       })()}
                     </div> */}
 
-                    {/* Serial Number Selection - Always show button for manual entry */}
-                    <div className="mt-2 pt-2 border-t">
+                    {/* Serial Number Selection - small button, manual entry */}
+                    <div className="shrink-0">
                       <Button
                         size="sm"
                         variant="outline"
-                        className={`w-full text-sm h-9 ${
+                        className={`text-xs h-7 px-2 ${
                           item.serialNumberIds && item.serialNumberIds.length > 0
-                            ? 'bg-green-50 border-green-500 text-green-700'
-                            : 'bg-gray-50 border-gray-300 text-gray-600'
+                            ? 'bg-green-50 border-green-600 text-green-800'
+                            : 'border-gray-300 text-gray-700'
                         }`}
                         onClick={() => handleOpenSerialDialog(index)}
                       >
                         {item.serialNumberIds && item.serialNumberIds.length > 0 ? (
-                          <>✓ {item.serialNumberIds.length} Serial(s) Added</>
+                          <>✓ {item.serialNumberIds.length} serial(s)</>
                         ) : (
-                          <>📝 Add Serial Numbers (Optional)</>
+                          <>+ Serial no.</>
                         )}
                       </Button>
-                      {item.serialNumbers && item.serialNumbers.length > 0 && (
-                        <div className="mt-2 text-xs text-gray-600">
-                          {item.serialNumbers.map((sn: any, idx: number) => (
-                            <div key={idx} className="truncate">• {sn.serialNumber}</div>
-                          ))}
-                        </div>
-                      )}
                     </div>
+                    </div>
+                      </div>
+                      <div className="flex items-center gap-1 shrink-0">
+                        {/* ALWAYS show +/- controls - they now work for both primary and sub-units */}
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="h-8 w-8 p-0 text-lg font-bold border-2 border-gray-400 text-gray-800 hover:bg-gray-100"
+                          onClick={() => updateQuantity(index, item.selectedUnitName ? item.displayQuantity - 1 : item.quantity - 1, item.selectedUnitName)}
+                          aria-label="Less one"
+                          title="Less one"
+                        >
+                          −
+                        </Button>
+                        <Input
+                          type="number"
+                          value={item.selectedUnitName ? item.displayQuantity : item.quantity}
+                          onChange={(e) =>
+                            updateQuantity(index, parseInt(e.target.value) || 1, item.selectedUnitName)
+                          }
+                          aria-label={`Quantity of ${item.name}`}
+                          className="w-16 text-center h-8 text-base font-bold tabular-nums border-2 border-blue-400 rounded-md bg-white text-gray-900"
+                        />
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="h-8 w-8 p-0 text-lg font-bold border-2 border-gray-400 text-gray-800 hover:bg-gray-100"
+                          onClick={() => updateQuantity(index, item.selectedUnitName ? item.displayQuantity + 1 : item.quantity + 1, item.selectedUnitName)}
+                          aria-label="Add one"
+                          title="Add one"
+                        >
+                          +
+                        </Button>
+                      </div>
+                      <div className="text-right min-w-[96px] shrink-0 tabular-nums">
+                        {/* Show original line total */}
+                        <p className={`font-bold ${item.itemDiscountAmount > 0 ? 'text-gray-500 line-through text-sm' : 'text-lg text-gray-900'}`}>
+                          ₱{(item.unitPrice * (item.displayQuantity && item.selectedUnitName ? item.displayQuantity : item.quantity)).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        </p>
+                        {/* Show discounted total if discount applied */}
+                        {item.itemDiscountAmount > 0 && (
+                          <p className="font-bold text-lg text-green-700">
+                            ₱{((item.unitPrice * (item.displayQuantity && item.selectedUnitName ? item.displayQuantity : item.quantity)) - item.itemDiscountAmount).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                          </p>
+                        )}
+                      </div>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="text-red-700 hover:bg-red-50 h-8 w-8 p-0 shrink-0"
+                        onClick={() => removeFromCart(index)}
+                        aria-label="Remove product from cart"
+                        title="Remove product from cart"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+
+                    {item.serialNumbers && item.serialNumbers.length > 0 && (
+                      <div className="text-xs text-gray-600">
+                        {item.serialNumbers.map((sn: any, idx: number) => (
+                          <div key={idx} className="truncate">• {sn.serialNumber}</div>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>

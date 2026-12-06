@@ -1,3 +1,23 @@
+# Critique fix 2 of 5: compact cart, new scan stays in view, on the TEST copy (2026-12-06)
+
+Only `src/app/dashboard/pos-test/page.tsx`. Live POS not touched. Layout and colour classes only; cart maths, quantity, discount, remark and serial handlers unchanged.
+
+- [x] Step 1 independent review: fix any real bug it finds first.
+- [x] F12: each cart line becomes a flat compact row (no gradient card, no big shadow): name + badges on top; under it on ONE line: price × qty, Discount %/₱ + amount, Serial button; on the right − qty +, line total, remove. Remark input still appears when a discount type is picked.
+- [x] F12: −/+ become neutral outline buttons (red/green there broke the One Meaning Rule); remove icon red-700; active discount orange-500 → orange-700 (white text readable).
+- [x] F13: after a scan/add, the added or increased line scrolls into view and flashes light blue for about 1 second.
+- [x] Empty cart: smaller, so it does not take half the screen.
+- [x] Money on cart lines uses tabular numbers.
+- [x] Type-check + lint vs live copy, diff review, commit, push branch.
+
+## Review
+- Step 1 review (independent): no double-post, no stale closure, API payload unchanged. Fixed on the test page: (1) payment check now compares whole centavos (F8 could fill 31451.76 and still get "Insufficient payment" on ~0.8% of percentage-discount sales; the server already allows 0.01); (2) shortcuts are ignored while a Salesperson/Category list is open (Ctrl+Enter could complete the sale behind the list); (3) Hold no longer clears Category (same as Salesperson).
+- Same centavo bug exists in the LIVE POS (typed exact amount can be refused). Not changed there yet; flagged to owner.
+- Cart: row height ~170px -> ~71px (mock at 1366 wide: 7 lines visible instead of 3). Only classes/layout moved; quantity, discount, remark, serial and remove handlers unchanged. Removed the duplicate unit-name chip next to +/- (the unit is already shown after the quantity).
+- New scans/increments scroll into view and flash light blue for 1 s.
+- Checks: type errors 7 = live; lint rule counts identical to live.
+
+
 # Critique fix 1 of 5: faster, safer pay step, on a TEST copy (2026-12-06)
 
 From `/impeccable critique pos` (score 21/40). Owner chose: speed first, test copy first, top 5 only, one at a time.
