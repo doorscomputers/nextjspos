@@ -2078,8 +2078,9 @@ export default function POSTestPage() {
         return
       }
 
-      // Compare in whole centavos: 31451.76 typed must equal a computed 31451.760000000002
-      if (Math.round(totalPayments * 100) < Math.round(totalDue * 100)) {
+      // Same rule as the server (api/sales: paymentsTotal < totalAmount - 0.01): % discounts make totals
+      // like 6836.2816 that show as 6836.28; paying the shown amount must be accepted.
+      if (totalPayments < totalDue - 0.01) {
         setError(`Insufficient payment. Due: ₱${totalDue.toFixed(2)}, Paid: ₱${totalPayments.toFixed(2)}`)
         return
       }
@@ -3757,7 +3758,7 @@ export default function POSTestPage() {
               {!isCreditSale && (() => {
                 // Paid minus total: positive = change to hand back, negative = still short
                 const balance = (parseFloat(cashAmount || '0') + parseFloat(digitalAmount || '0') + parseFloat(chequeAmount || '0')) - calculateTotal()
-                const isShort = getTotalPayments() > 0 && balance < -0.005
+                const isShort = getTotalPayments() > 0 && balance < -0.01 // same 1-centavo rule as the payment check
                 return (
                   <div className="flex justify-between text-xl font-bold pt-2 tabular-nums" role="status">
                     <span className={isShort ? 'text-red-700' : 'text-gray-600'}>{isShort ? 'Short:' : 'Change:'}</span>

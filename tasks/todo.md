@@ -11,7 +11,8 @@
 ## Review
 - Not tested in a browser with a real login (local logins rejected). Owner tests on /dashboard/pos-test before anything goes to the live POS.
 - Known and NOT changed: at phone width the POS (live and test) does not fit (finding F32); phones/tablets use /dashboard/pos-tablet.
-- Known LIVE bug (not changed yet): live POS compares payment without centavo rounding, so an exact typed amount can be refused on some percentage-discount sales.
+- Known LIVE bug (not changed yet): with a regular % discount, paying exactly the shown total is refused in about 46% of cases (simulation of 200,000 sales; e.g. 3636.32 x 2 less 6% = 6836.2816, shown 6836.28). Senior/PWD is not used (hidden by setting enableSeniorPwdDiscount).
+- Test page now uses the SAME rule as the server (refuse only if more than 1 centavo short): 0 refusals of exact shown amounts in 500,000 simulated sales; a real shortfall is still refused. Red "Short" uses the same rule.
 
 # Critique fix 4 of 5: readable, keyboard-only New Customer form, on the TEST copy (2026-12-06)
 
