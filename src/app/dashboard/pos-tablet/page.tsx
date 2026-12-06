@@ -2055,7 +2055,9 @@ export default function POSTabletPage() {
         return
       }
 
-      if (totalPayments < totalDue) {
+      // Same rule as the server (api/sales: refuse only if more than 0.01 short). A % discount can make
+      // a total like 6836.2816 that shows as 6836.28; paying the shown amount must be accepted.
+      if (totalPayments < totalDue - 0.01) {
         setError(`Insufficient payment. Due: ₱${totalDue.toFixed(2)}, Paid: ₱${totalPayments.toFixed(2)}`)
         return
       }
@@ -2158,6 +2160,13 @@ export default function POSTabletPage() {
             chequeDate: chequeDate || null,
           })
           remainingBalance -= chequePayment
+        }
+        // A % discount can make a total like 6836.2816 while the cashier is paid the shown 6836.28.
+        // The checkout accepts up to 0.01 short (same as the server); put that sub-centavo remainder
+        // on the last payment so the sale is saved fully paid (paidAmount = totalAmount, no tiny balance).
+        if (remainingBalance > 0 && remainingBalance <= 0.01 && payments.length > 0) {
+          payments[payments.length - 1].amount += remainingBalance
+          remainingBalance = 0
         }
       }
 
