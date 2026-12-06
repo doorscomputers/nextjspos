@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "design-system-font",
+        "value": "arial",
+        "files": [
+          "src/app/api/count-sessions/mismatch/email/route.ts"
+        ],
+        "createdAt": "2026-12-06T12:25:18.195Z",
+        "reason": "Claude: HTML email template; email clients need web-safe fonts like Arial, the app's Inter is not available there"
+      }
+    ]
+  }
+}
