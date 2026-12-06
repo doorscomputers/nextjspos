@@ -1213,6 +1213,7 @@ export default function POSTestPage() {
 
   const removeFromCart = (index: number) => {
     setCart(cart.filter((_, i) => i !== index))
+    setFlashLine(null) // line numbers shift after a removal
   }
 
   // Handle per-item discount changes
@@ -1977,6 +1978,7 @@ export default function POSTestPage() {
       setCustomers([...customers, data])
       setSelectedCustomer(data)
       setShowNewCustomerDialog(false)
+      setError('')
       setNewCustomerName('')
       setNewCustomerEmail('')
       setNewCustomerPhone('')
@@ -2831,7 +2833,7 @@ export default function POSTestPage() {
               }
               setShowARPaymentDialog(true)
             }}
-            variant="outline" className="h-12 px-3 gap-1.5 font-semibold bg-white border-2 border-gray-300 text-gray-800 hover:bg-gray-50 hover:border-gray-500 hover:text-gray-900 disabled:opacity-50 disabled:cursor-not-allowed"
+            variant="outline" className="relative h-12 px-3 gap-1.5 font-semibold bg-white border-2 border-gray-300 text-gray-800 hover:bg-gray-50 hover:border-gray-500 hover:text-gray-900 disabled:opacity-50 disabled:cursor-not-allowed"
             title={
               cart.length > 0
                 ? "Complete or clear current sale first"
@@ -3086,8 +3088,8 @@ export default function POSTestPage() {
                     id={`pos-cart-line-${index}`}
                     className={`flex flex-col gap-1 px-3 py-2 transition-colors duration-700 ${flashLine?.index === index ? 'bg-blue-100' : 'bg-white'}`}
                   >
-                    <div className="flex items-center gap-2 overflow-hidden">
-                      <div className="flex-1 min-w-0 overflow-hidden">
+                    <div className="flex items-center gap-2">
+                      <div className="flex-1 min-w-0">
                         <p className="font-semibold text-base text-gray-900 truncate" title={item.name}>
                           {item.name}
                           {item.isFreebie && (
@@ -3311,7 +3313,7 @@ export default function POSTestPage() {
                         className={`text-xs h-7 px-2 ${
                           item.serialNumberIds && item.serialNumberIds.length > 0
                             ? 'bg-green-50 border-green-600 text-green-800'
-                            : 'border-gray-300 text-gray-700'
+                            : 'bg-white border-gray-300 text-gray-700 hover:bg-gray-50 hover:text-gray-900'
                         }`}
                         onClick={() => handleOpenSerialDialog(index)}
                       >
@@ -3507,7 +3509,7 @@ export default function POSTestPage() {
                           return
                         }
                         if (!cashAmount) {
-                          const stillDue = Math.ceil((calculateTotal() - getTotalPayments()) * 100) / 100
+                          const stillDue = Math.round((calculateTotal() - getTotalPayments()) * 100) / 100
                           if (stillDue > 0) setCashAmount(stillDue.toFixed(2))
                         }
                         // Wait for the new value to render, then select it so the cashier can type over it
@@ -4006,8 +4008,14 @@ export default function POSTestPage() {
       </Dialog>
 
       {/* New Customer Dialog */}
-      <Dialog open={showNewCustomerDialog} onOpenChange={setShowNewCustomerDialog}>
-        <DialogContent>
+      <Dialog
+        open={showNewCustomerDialog}
+        onOpenChange={(open) => {
+          setShowNewCustomerDialog(open)
+          if (!open) setError('') // a form error must not stay on the POS after closing
+        }}
+      >
+        <DialogContent onCloseAutoFocus={(e) => { e.preventDefault(); barcodeInputRef.current?.focus() }}>
           <DialogHeader>
             <DialogTitle>Add New Customer</DialogTitle>
           </DialogHeader>

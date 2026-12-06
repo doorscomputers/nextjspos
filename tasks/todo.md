@@ -1,3 +1,18 @@
+# Critique fix 5 of 5: final check of the TEST copy (2026-12-06)
+
+- [x] Independent final review of the whole test page vs live (steps 1-4). Verdict: no crash, lost-sale or wrong-total bug.
+- [x] Fixed: AR Pay count badge lost `relative` (would float away from the button).
+- [x] Fixed: F8 fill used Math.ceil, so 31451.760000000002 became 31451.77 (1 centavo too much). Now Math.round.
+- [x] Fixed: flash highlight cleared when a line is removed (index shift).
+- [x] Fixed: after New Customer closes (create, Cancel or Esc), the cursor returns to the search box and any form error is cleared.
+- [x] Fixed: focus rings no longer clipped in cart rows; "+ Serial no." button stays white (it went tan on hover through the theme token).
+- [x] Checks: type errors 7 = live, lint counts = live, design detector = only the 2 old 10px labels.
+
+## Review
+- Not tested in a browser with a real login (local logins rejected). Owner tests on /dashboard/pos-test before anything goes to the live POS.
+- Known and NOT changed: at phone width the POS (live and test) does not fit (finding F32); phones/tablets use /dashboard/pos-tablet.
+- Known LIVE bug (not changed yet): live POS compares payment without centavo rounding, so an exact typed amount can be refused on some percentage-discount sales.
+
 # Critique fix 4 of 5: readable, keyboard-only New Customer form, on the TEST copy (2026-12-06)
 
 Only `src/app/dashboard/pos-test/page.tsx`. Live POS not touched.
