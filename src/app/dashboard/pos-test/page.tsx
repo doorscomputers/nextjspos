@@ -2700,27 +2700,39 @@ export default function POSTestPage() {
             )}
           </div>
 
-          {/* Compact Action Buttons */}
+          {/* Action buttons, grouped: Sale | Cash | Customer. Plain outline; colour only where it means
+              something (green = money in, red = money out, amber = hold). Same actions as before. */}
+          <Button onClick={() => setShowHoldDialog(true)} variant="outline" className="h-12 px-3 gap-1.5 font-semibold bg-white border-2 border-amber-700 text-amber-800 hover:bg-amber-50 hover:border-amber-800 hover:text-amber-900 disabled:opacity-50 disabled:cursor-not-allowed" title="Hold Transaction (F5)" aria-keyshortcuts="F5">⏸️ Hold <Kbd light>F5</Kbd></Button>
+          <Button
+            onClick={() => setShowHeldTransactions(true)}
+            variant="outline" className="h-12 px-3 gap-1.5 font-semibold bg-white border-2 border-gray-300 text-gray-800 hover:bg-gray-50 hover:border-gray-500 hover:text-gray-900 disabled:opacity-50 disabled:cursor-not-allowed"
+            title={cart.length > 0 ? "Complete or clear current sale first" : "Retrieve Held Transaction (F6)"}
+            disabled={cart.length > 0}
+          >
+            ▶️ Retrieve <Kbd light>F6</Kbd>
+          </Button>
+          <Button onClick={() => { if (cart.length === 0) { setError('Cart is empty'); setTimeout(() => setError(''), 3000); return; } setShowQuotationDialog(true); }} title="Save Quotation (F2)" aria-keyshortcuts="F2" variant="outline" className="h-12 px-3 gap-1.5 font-semibold bg-white border-2 border-gray-300 text-gray-800 hover:bg-gray-50 hover:border-gray-500 hover:text-gray-900 disabled:opacity-50 disabled:cursor-not-allowed">📋 Save Quote <Kbd light>F2</Kbd></Button>
+          <Button
+            onClick={() => setShowSavedQuotations(true)}
+            variant="outline" className="h-12 px-3 gap-1.5 font-semibold bg-white border-2 border-gray-300 text-gray-800 hover:bg-gray-50 hover:border-gray-500 hover:text-gray-900 disabled:opacity-50 disabled:cursor-not-allowed"
+            title={cart.length > 0 ? "Complete or clear current sale first" : "Load Quotation (F3)"}
+            disabled={cart.length > 0}
+          >
+            📂 Load Quote <Kbd light>F3</Kbd>
+          </Button>
           {hasPermission(session?.user as RBACUser, PERMISSIONS.PACKAGE_TEMPLATE_VIEW) && (
             <Button
               onClick={() => {
                 fetchPackages()
                 setShowPackageDialog(true)
               }}
-              className="h-12 px-4 bg-purple-600 hover:bg-purple-700 text-white"
+              variant="outline" className="h-12 px-3 gap-1.5 font-semibold bg-white border-2 border-gray-300 text-gray-800 hover:bg-gray-50 hover:border-gray-500 hover:text-gray-900 disabled:opacity-50 disabled:cursor-not-allowed"
               title="Load Package Template"
             >
               📦 Package
             </Button>
           )}
-          <Button
-            onClick={() => window.open('/dashboard/readings/x-reading', '_blank')}
-            className="h-12 px-4 bg-indigo-600 hover:bg-indigo-700 text-white disabled:opacity-50 disabled:cursor-not-allowed"
-            title={cart.length > 0 ? "Complete or clear current sale first" : "X Reading"}
-            disabled={cart.length > 0}
-          >
-            📊 X Read
-          </Button>
+          <div className="h-8 w-px bg-gray-300 shrink-0" aria-hidden="true" />
           <Button
             onClick={() => {
               const confirmed = window.confirm(
@@ -2738,11 +2750,11 @@ export default function POSTestPage() {
                 setShowCashInDialog(true)
               }
             }}
-            className="h-12 px-4 bg-green-600 hover:bg-green-700 text-white disabled:opacity-50 disabled:cursor-not-allowed"
+            variant="outline" className="h-12 px-3 gap-1.5 font-semibold bg-white border-2 border-green-700 text-green-800 hover:bg-green-50 hover:border-green-800 hover:text-green-900 disabled:opacity-50 disabled:cursor-not-allowed"
             title={cart.length > 0 ? "Complete or clear current sale first" : "Cash In (Alt+I)"}
             disabled={cart.length > 0}
           >
-            💵 Cash In <Kbd>Alt+I</Kbd>
+            💵 Cash In <Kbd light>Alt+I</Kbd>
           </Button>
           <Button
             onClick={() => {
@@ -2761,11 +2773,11 @@ export default function POSTestPage() {
                 setShowCashOutDialog(true)
               }
             }}
-            className="h-12 px-4 bg-red-600 hover:bg-red-700 text-white disabled:opacity-50 disabled:cursor-not-allowed"
+            variant="outline" className="h-12 px-3 gap-1.5 font-semibold bg-white border-2 border-red-700 text-red-800 hover:bg-red-50 hover:border-red-800 hover:text-red-900 disabled:opacity-50 disabled:cursor-not-allowed"
             title={cart.length > 0 ? "Complete or clear current sale first" : "Cash Out (Alt+O)"}
             disabled={cart.length > 0}
           >
-            💸 Cash Out <Kbd>Alt+O</Kbd>
+            💸 Cash Out <Kbd light>Alt+O</Kbd>
           </Button>
           <Button
             onClick={() => {
@@ -2785,12 +2797,21 @@ export default function POSTestPage() {
                 setShowFloatPulloutDialog(true)
               }
             }}
-            className="h-12 px-4 bg-amber-600 hover:bg-amber-700 text-white disabled:opacity-50 disabled:cursor-not-allowed"
+            variant="outline" className="h-12 px-3 gap-1.5 font-semibold bg-white border-2 border-gray-300 text-gray-800 hover:bg-gray-50 hover:border-gray-500 hover:text-gray-900 disabled:opacity-50 disabled:cursor-not-allowed"
             title={cart.length > 0 ? "Complete or clear current sale first" : "Float Pullout - returning the beginning cash float (not an expense)"}
             disabled={cart.length > 0}
           >
             🏦 Float Out
           </Button>
+          <Button
+            onClick={() => window.open('/dashboard/readings/x-reading', '_blank')}
+            variant="outline" className="h-12 px-3 gap-1.5 font-semibold bg-white border-2 border-gray-300 text-gray-800 hover:bg-gray-50 hover:border-gray-500 hover:text-gray-900 disabled:opacity-50 disabled:cursor-not-allowed"
+            title={cart.length > 0 ? "Complete or clear current sale first" : "X Reading"}
+            disabled={cart.length > 0}
+          >
+            📊 X Read
+          </Button>
+          <div className="h-8 w-px bg-gray-300 shrink-0" aria-hidden="true" />
           <Button
             onClick={() => {
               if (!selectedCustomer) {
@@ -2800,7 +2821,7 @@ export default function POSTestPage() {
               }
               setShowARPaymentDialog(true)
             }}
-            className="h-12 px-4 bg-yellow-600 hover:bg-yellow-700 text-white relative disabled:opacity-50 disabled:cursor-not-allowed"
+            variant="outline" className="h-12 px-3 gap-1.5 font-semibold bg-white border-2 border-gray-300 text-gray-800 hover:bg-gray-50 hover:border-gray-500 hover:text-gray-900 disabled:opacity-50 disabled:cursor-not-allowed"
             title={
               cart.length > 0
                 ? "Complete or clear current sale first"
@@ -2814,36 +2835,19 @@ export default function POSTestPage() {
             {(() => {
               const customersWithAR = customers.filter(c => c.hasUnpaidInvoices && c.arBalance > 0).length
               return customersWithAR > 0 ? (
-                <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center border-2 border-white">
+                <span className="absolute -top-1 -right-1 bg-red-700 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center border-2 border-white">
                   {customersWithAR}
                 </span>
               ) : null
             })()}
-          </Button>          <Button onClick={() => { if (cart.length === 0) { setError('Cart is empty'); setTimeout(() => setError(''), 3000); return; } setShowQuotationDialog(true); }} title="Save Quotation (F2)" aria-keyshortcuts="F2" className="h-12 px-4 bg-purple-600 hover:bg-purple-700 text-white">📋 Save Quote <Kbd>F2</Kbd></Button>
-          <Button
-            onClick={() => setShowSavedQuotations(true)}
-            className="h-12 px-4 bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-50 disabled:cursor-not-allowed"
-            title={cart.length > 0 ? "Complete or clear current sale first" : "Load Quotation (F3)"}
-            disabled={cart.length > 0}
-          >
-            📂 Load Quote <Kbd>F3</Kbd>
-          </Button>
-          <Button onClick={() => setShowHoldDialog(true)} className="h-12 px-4 bg-amber-700 hover:bg-amber-800 text-white" title="Hold Transaction (F5)" aria-keyshortcuts="F5">⏸️ Hold <Kbd>F5</Kbd></Button>
-          <Button
-            onClick={() => setShowHeldTransactions(true)}
-            className="h-12 px-4 bg-cyan-600 hover:bg-cyan-700 text-white disabled:opacity-50 disabled:cursor-not-allowed"
-            title={cart.length > 0 ? "Complete or clear current sale first" : "Retrieve Held Transaction (F6)"}
-            disabled={cart.length > 0}
-          >
-            ▶️ Retrieve <Kbd>F6</Kbd>
           </Button>
           <Button
             onClick={() => setShowExchangeDialog(true)}
-            className="h-12 px-4 bg-orange-600 hover:bg-orange-700 text-white disabled:opacity-50 disabled:cursor-not-allowed"
+            variant="outline" className="h-12 px-3 gap-1.5 font-semibold bg-white border-2 border-gray-300 text-gray-800 hover:bg-gray-50 hover:border-gray-500 hover:text-gray-900 disabled:opacity-50 disabled:cursor-not-allowed"
             title={cart.length > 0 ? "Complete or clear current sale first" : "Process Exchange (F7)"}
             disabled={cart.length > 0}
           >
-            🔄 Exchange <Kbd>F7</Kbd>
+            🔄 Exchange <Kbd light>F7</Kbd>
           </Button>
         </div>
       </div>
@@ -4989,9 +4993,11 @@ function PosClock() {
 }
 
 // Keyboard shortcut chip shown on buttons (sits on coloured button backgrounds).
-function Kbd({ children, className = '' }: { children: React.ReactNode; className?: string }) {
+// light = on a white/outline button (grey chip); default = on a coloured button.
+function Kbd({ children, className = '', light = false }: { children: React.ReactNode; className?: string; light?: boolean }) {
+  const tone = light ? 'border-gray-400 bg-gray-100 text-gray-700' : 'border-white/50 bg-white/15'
   return (
-    <kbd className={`ml-1 rounded border border-white/50 bg-white/15 px-1.5 py-0.5 font-mono text-xs font-semibold ${className}`}>
+    <kbd className={`ml-1 rounded border ${tone} px-1.5 py-0.5 font-mono text-xs font-semibold ${className}`}>
       {children}
     </kbd>
   )

@@ -1,3 +1,17 @@
+# Critique fix 3 of 5: calm, grouped toolbar, on the TEST copy (2026-12-06)
+
+Only `src/app/dashboard/pos-test/page.tsx`. Live POS not touched.
+
+- [x] F6: the 11 solid rainbow buttons become white outline buttons with grey borders. Colour only where it has a meaning: Cash In green (money in), Cash Out red (money out), Hold amber.
+- [x] Grouped with thin dividers: Sale (Hold, Retrieve, Save Quote, Load Quote, Package) | Cash (Cash In, Cash Out, Float Out, X Read) | Customer (AR Pay, Exchange).
+- [x] Key chips readable on white buttons (new `light` option on the Kbd chip; the coloured Complete Sale chip is unchanged). AR count badge red-500 to red-700.
+- [x] Proof that only looks changed: every button's onClick, title, disabled rule and key are identical to the live page (script compared the toolbar code with colour classes removed: 0 differences).
+- [x] Type-check + lint: same as live. Mock screenshot checked (empty cart and items-in-cart states).
+
+## Review
+- Order changed inside the row (grouped by task); keys are unchanged, so keyboard users are not affected. Mouse users will see buttons in new places.
+- Emoji icons left as they are (separate finding F19, not in the top 5).
+
 # Critique fix 2 of 5: compact cart, new scan stays in view, on the TEST copy (2026-12-06)
 
 Only `src/app/dashboard/pos-test/page.tsx`. Live POS not touched. Layout and colour classes only; cart maths, quantity, discount, remark and serial handlers unchanged.
