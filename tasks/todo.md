@@ -1,3 +1,14 @@
+# Critique fix 4 of 5: readable, keyboard-only New Customer form, on the TEST copy (2026-12-06)
+
+Only `src/app/dashboard/pos-test/page.tsx`. Live POS not touched.
+
+- [x] F26: the 4 labels were `text-white` on a white dialog (invisible). Now gray-800 (light) / gray-100 (dark), linked to their fields.
+- [x] Cursor starts in Customer Name; Up/Down move between fields (Address only at its first/last line); Ctrl+Enter = Create; Esc = Cancel. Enter never submits. Key chips on both buttons + hint line.
+- [x] Errors ("Customer name is required", "already exists", server error) now show inside the dialog; the old page banner sat behind the dialog. An old error is cleared when the dialog opens.
+- [x] Double-submit guard (ref) + "saving" state on the Create button, so a double click or held Ctrl+Enter cannot create two customers. A name of only spaces now counts as empty.
+- [x] Create button uses `variant="success"` (project rule).
+- [x] Type-check + lint: same as live.
+
 # Critique fix 3 of 5: calm, grouped toolbar, on the TEST copy (2026-12-06)
 
 Only `src/app/dashboard/pos-test/page.tsx`. Live POS not touched.

@@ -97,6 +97,9 @@ export default function POSTestPage() {
   // Salesperson / Category lists opened by Alt+P / Alt+C
   const [salesSelectOpen, setSalesSelectOpen] = useState(false)
   const [categorySelectOpen, setCategorySelectOpen] = useState(false)
+  // New Customer dialog: saving flag (state for the button, ref for the double-submit guard)
+  const [creatingCustomer, setCreatingCustomer] = useState(false)
+  const creatingCustomerRef = useRef(false)
   // Cart line just added/increased: scrolled into view and flashed briefly
   const [flashLine, setFlashLine] = useState<{ index: number; at: number } | null>(null)
   useEffect(() => {
@@ -1933,7 +1936,9 @@ export default function POSTestPage() {
   }
 
   const handleCreateCustomer = async () => {
-    if (!newCustomerName) {
+    // One create at a time (a double click or Ctrl+Enter must not make two customers)
+    if (creatingCustomerRef.current) return
+    if (!newCustomerName.trim()) {
       setError('Customer name is required')
       return
     }
@@ -1948,6 +1953,8 @@ export default function POSTestPage() {
       return
     }
 
+    creatingCustomerRef.current = true
+    setCreatingCustomer(true)
     try {
       const res = await fetch('/api/customers', {
         method: 'POST',
@@ -1978,6 +1985,9 @@ export default function POSTestPage() {
       toast.success('Customer created')
     } catch (err: any) {
       setError(err.message)
+    } finally {
+      creatingCustomerRef.current = false
+      setCreatingCustomer(false)
     }
   }
 
@@ -2975,7 +2985,7 @@ export default function POSTestPage() {
               <Button
                 className="bg-blue-600 hover:bg-blue-700 text-white h-8 px-2 text-xs"
                 size="sm"
-                onClick={() => setShowNewCustomerDialog(true)}
+                onClick={() => { setError(''); setShowNewCustomerDialog(true) }}
               >
                 + New
               </Button>
@@ -4001,18 +4011,46 @@ export default function POSTestPage() {
           <DialogHeader>
             <DialogTitle>Add New Customer</DialogTitle>
           </DialogHeader>
-          <div className="space-y-4">
+          {/* Keys: Up/Down move between fields (Address only at its first/last line),
+              Ctrl+Enter = Create, Esc = Cancel (Dialog). Enter never submits. */}
+          <div
+            className="space-y-4"
+            onKeyDown={(e) => {
+              const ids = ['new-cust-name', 'new-cust-email', 'new-cust-phone', 'new-cust-address']
+              const target = e.target as HTMLInputElement | HTMLTextAreaElement
+              const at = ids.indexOf(target.id)
+              if (e.ctrlKey && e.key === 'Enter') {
+                e.preventDefault()
+                if (!e.repeat) handleCreateCustomer()
+                return
+              }
+              if (at < 0 || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return
+              if (target.tagName === 'TEXTAREA') {
+                const caret = target.selectionStart ?? 0
+                const onFirstLine = !target.value.slice(0, caret).includes('\n')
+                const onLastLine = !target.value.slice(caret).includes('\n')
+                if ((e.key === 'ArrowUp' && !onFirstLine) || (e.key === 'ArrowDown' && !onLastLine)) return
+              }
+              const next = at + (e.key === 'ArrowDown' ? 1 : -1)
+              if (next < 0 || next >= ids.length) return
+              e.preventDefault()
+              document.getElementById(ids[next])?.focus()
+            }}
+          >
             <div>
-              <Label className="text-white">Customer Name *</Label>
+              <Label htmlFor="new-cust-name" className="text-gray-800 dark:text-gray-100">Customer Name <span className="text-red-700 dark:text-red-400">*</span></Label>
               <Input
+                id="new-cust-name"
+                autoFocus
                 placeholder="Enter customer name..."
                 value={newCustomerName}
                 onChange={(e) => setNewCustomerName(e.target.value)}
               />
             </div>
             <div>
-              <Label className="text-white">Email (Optional)</Label>
+              <Label htmlFor="new-cust-email" className="text-gray-800 dark:text-gray-100">Email (Optional)</Label>
               <Input
+                id="new-cust-email"
                 type="email"
                 placeholder="Enter email..."
                 value={newCustomerEmail}
@@ -4020,29 +4058,38 @@ export default function POSTestPage() {
               />
             </div>
             <div>
-              <Label className="text-white">Phone (Optional)</Label>
+              <Label htmlFor="new-cust-phone" className="text-gray-800 dark:text-gray-100">Phone (Optional)</Label>
               <Input
+                id="new-cust-phone"
                 placeholder="Enter phone..."
                 value={newCustomerPhone}
                 onChange={(e) => setNewCustomerPhone(e.target.value)}
               />
             </div>
             <div>
-              <Label className="text-white">Address (Optional)</Label>
+              <Label htmlFor="new-cust-address" className="text-gray-800 dark:text-gray-100">Address (Optional)</Label>
               <Textarea
+                id="new-cust-address"
                 placeholder="Enter address..."
                 value={newCustomerAddress}
                 onChange={(e) => setNewCustomerAddress(e.target.value)}
                 rows={3}
               />
             </div>
+            {error && (
+              <p role="alert" className="rounded-md border border-red-300 bg-red-50 px-3 py-2 text-sm font-medium text-red-800">
+                {error}
+              </p>
+            )}
+            <p className="text-xs text-gray-600 dark:text-gray-400">↑↓ move between fields · Ctrl+Enter create · Esc cancel</p>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setShowNewCustomerDialog(false)}>
-              Cancel
+              Cancel <Kbd light>Esc</Kbd>
             </Button>
-            <Button onClick={handleCreateCustomer} className="bg-blue-600">
-              Create Customer
+            <Button variant="success" className="gap-2 min-w-36" onClick={handleCreateCustomer} disabled={creatingCustomer} aria-keyshortcuts="Control+Enter">
+              {creatingCustomer && <span className="animate-spin">⏳</span>}
+              Create Customer <Kbd>Ctrl+Enter</Kbd>
             </Button>
           </DialogFooter>
         </DialogContent>
