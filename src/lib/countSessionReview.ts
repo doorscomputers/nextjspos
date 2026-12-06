@@ -415,6 +415,9 @@ export type MismatchRow = {
   difference: number
   unitCost: number
   value: number
+  /** of the count session (for the Viber summary) */
+  startedAt: Date
+  submittedAt: Date | null
 }
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/
@@ -455,7 +458,7 @@ export async function getMismatchReport(p: {
           : {}),
       lines: { some: { deletedAt: null, countedAt: { gte: p.from, lte: p.to } } },
     },
-    select: { id: true, status: true, locationId: true },
+    select: { id: true, status: true, locationId: true, startedAt: true, submittedAt: true },
     orderBy: { id: 'asc' },
     take: 300,
   })
@@ -488,6 +491,8 @@ export async function getMismatchReport(p: {
         difference,
         unitCost,
         value: difference * unitCost,
+        startedAt: s.startedAt,
+        submittedAt: s.submittedAt,
       })
     }
   }

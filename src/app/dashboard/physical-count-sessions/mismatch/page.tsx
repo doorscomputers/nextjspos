@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
-import { ArrowLeftIcon, ArrowPathIcon, EnvelopeIcon, ScaleIcon } from '@heroicons/react/24/outline'
+import { ArrowLeftIcon, ArrowPathIcon, ClipboardDocumentIcon, EnvelopeIcon, ScaleIcon } from '@heroicons/react/24/outline'
 import { usePermissions } from '@/hooks/usePermissions'
 import { PERMISSIONS } from '@/lib/rbac'
 import { Button } from '@/components/ui/button'
@@ -32,6 +32,8 @@ type Row = {
   difference: number
   unitCost: number
   value: number
+  startedAt: Date
+  submittedAt: Date | null
   item: string
 }
 
@@ -40,11 +42,14 @@ const todayPH = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/M
 const qty = (n: number) => n.toLocaleString(undefined, { maximumFractionDigits: 4 })
 const peso = (n: number) => '₱' + n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 const EMAIL_KEY = 'countMismatchEmails'
+/** Same look as the browser's date-time, e.g. 12/5/2026, 8:43:37 AM (PH time). */
+const phWhen = (d: Date) => d.toLocaleString('en-US', { timeZone: 'Asia/Manila' })
 
 const TABS = [
   { key: 'mismatch', label: 'Mismatches only' },
   { key: 'all', label: 'All counted items' },
   { key: 'branches', label: 'Summary per branch' },
+  { key: 'viber', label: 'Viber message' },
 ] as const
 
 export default function CountMismatchReportPage() {
@@ -75,6 +80,8 @@ export default function CountMismatchReportPage() {
         json.rows.map((r: Row) => ({
           ...r,
           countedAt: new Date(r.countedAt),
+          startedAt: new Date(r.startedAt),
+          submittedAt: r.submittedAt ? new Date(r.submittedAt) : null,
           item: r.productName + (r.variationName ? ` - ${r.variationName}` : ''),
         }))
       )
@@ -117,6 +124,54 @@ export default function CountMismatchReportPage() {
     }
     return [...m.values()].sort((a, b) => a.locationName.localeCompare(b.locationName))
   }, [rows])
+
+  // One ready-to-paste Viber message per count session.
+  const viber = useMemo(() => {
+    const m = new Map<number, Row[]>()
+    for (const r of rows) m.set(r.sessionId, [...(m.get(r.sessionId) ?? []), r])
+    return [...m.entries()]
+      .sort((a, b) => a[0] - b[0])
+      .map(([id, items]) => {
+        const s = items[0]
+        const bad = items.filter(r => r.difference !== 0)
+        const text = [
+          `Count Session #${id} — ${s.locationName}`,
+          `Started ${phWhen(s.startedAt)} · ${s.submittedAt ? `Submitted ${phWhen(s.submittedAt)}` : 'Not yet submitted (still counting)'}`,
+          `Items Counted ${items.length}`,
+          bad.length === 0 ? '✅ match sa System Count' : `⚠️ ${bad.length} item${bad.length > 1 ? 's' : ''} hindi match sa System Count:`,
+          ...bad.map(
+            r =>
+              `• ${r.item} — System ${qty(r.systemAtCount)}, Counted ${qty(r.counted)} (${r.difference > 0 ? `+${qty(r.difference)} over` : `-${qty(-r.difference)} short`})`
+          ),
+        ].join('\n')
+        return { id, mismatched: bad.length, text }
+      })
+  }, [rows])
+
+  const copy = useCallback(async (text: string, what: string) => {
+    try {
+      await navigator.clipboard.writeText(text)
+      toast.success(`${what} copied — paste it in Viber`)
+    } catch {
+      toast.error('Could not copy. Select the text and press Ctrl+C.')
+    }
+  }, [])
+  const copyAll = useCallback(() => {
+    if (viber.length) copy(viber.map(v => v.text).join('\n\n'), `${viber.length} message${viber.length > 1 ? 's' : ''}`)
+  }, [viber, copy])
+
+  // Alt+C = copy all Viber messages (from anywhere on this page).
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.altKey && !e.ctrlKey && e.key.toLowerCase() === 'c') {
+        e.preventDefault()
+        setTab('viber')
+        copyAll()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [copyAll])
 
   const branchLabel = locationId ? (locations.find(l => String(l.id) === locationId)?.name ?? '') : 'All branches'
   const period = from === to ? from : `${from} to ${to}`
@@ -273,7 +328,7 @@ export default function CountMismatchReportPage() {
       <div className="flex flex-wrap gap-1 border-b-2 border-teal-700 dark:border-teal-500" role="tablist">
         {TABS.map(t => {
           const active = tab === t.key
-          const n = t.key === 'mismatch' ? mismatches.length : t.key === 'all' ? rows.length : branches.length
+          const n = t.key === 'mismatch' ? mismatches.length : t.key === 'all' ? rows.length : t.key === 'viber' ? viber.length : branches.length
           return (
             <button
               key={t.key}
@@ -293,7 +348,39 @@ export default function CountMismatchReportPage() {
         })}
       </div>
 
-      {tab === 'branches' ? (
+      {tab === 'viber' ? (
+        <div className="rounded-b-xl border border-t-0 border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-gray-600 dark:text-gray-400">
+              One message per count session ({branchLabel} · {period}). Copy and paste in Viber. Keys: <kbd className="rounded border border-gray-300 bg-gray-100 px-1.5 text-xs dark:border-gray-600 dark:bg-gray-900">Alt+C</kbd> = copy all.
+            </p>
+            <Button variant="success" size="sm" onClick={copyAll} disabled={loading || viber.length === 0} className="gap-2">
+              <ClipboardDocumentIcon className="h-4 w-4" /> Copy all (Alt+C)
+            </Button>
+          </div>
+          {loading ? (
+            <p className="py-8 text-center text-gray-500 dark:text-gray-400">Loading…</p>
+          ) : viber.length === 0 ? (
+            <p className="py-8 text-center text-gray-500 dark:text-gray-400">No counts in this period.</p>
+          ) : (
+            <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+              {viber.map(v => (
+                <div
+                  key={v.id}
+                  className={`rounded-xl border-2 p-4 ${v.mismatched ? 'border-amber-400 bg-amber-50 dark:border-amber-600 dark:bg-amber-950/40' : 'border-green-400 bg-green-50 dark:border-green-700 dark:bg-green-950/40'}`}
+                >
+                  <pre className="whitespace-pre-wrap break-words font-sans text-sm text-gray-900 dark:text-gray-100">{v.text}</pre>
+                  <div className="mt-3 flex justify-end">
+                    <Button variant="outline" size="sm" onClick={() => copy(v.text, `Session #${v.id}`)} className="gap-2 hover:border-green-500 hover:text-green-700 dark:hover:text-green-400">
+                      <ClipboardDocumentIcon className="h-4 w-4" /> Copy
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      ) : tab === 'branches' ? (
         <CountGrid
           key="branches"
           title={`Count Mismatch Summary per Branch - ${period}`}
