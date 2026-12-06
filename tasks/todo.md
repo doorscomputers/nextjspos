@@ -1,3 +1,30 @@
+# Critique fix 1 of 5: faster, safer pay step, on a TEST copy (2026-12-06)
+
+From `/impeccable critique pos` (score 21/40). Owner chose: speed first, test copy first, top 5 only, one at a time.
+The live POS (`src/app/dashboard/pos/page.tsx`) is NOT touched in this step.
+
+- [x] New test page `src/app/dashboard/pos-test/page.tsx` = exact copy of the live POS (same sale, stock, payment, shift, offline-queue code). Reached by URL `/dashboard/pos-test` only, no menu item. Note: it saves REAL sales, like the live POS.
+- [x] F2: move the existing payment checks (not enough payment, digital method, cheque no./bank, credit customer, Senior/PWD ID) to run BEFORE the confirm pop-up. Same checks, new order only.
+- [x] F2: under TOTAL, show "Short: ₱X" in red when payment is less than the total (today it shows "Change: ₱0.00").
+- [x] F1 (owner: only for unusual sales): pop-up shows only for a credit sale, any discount (sale or line), or change of ₱1,000 or more; it shows Total / Paid / Change and the reason. Normal paid sales go straight through.
+- [x] F3 (owner: keep both): Salesperson and Category are no longer cleared after a sale.
+- [x] F3: Alt+P opens the Salesperson list, Alt+C opens the Category list (arrow keys + Enter pick, then focus returns to search). Key chips on both labels.
+- [x] F4: F8 = Pay: jumps to Cash Amount, fills in the total if empty and selects it so the cashier can type over it; Enter in Cash Amount = Complete Sale (same button, same checks). Key chip on the label.
+- [x] Hint line: add F8, Alt+P, Alt+C.
+- [x] Type-check + lint (test page must add no new error kinds vs the live copy), diff review vs live page, commit, push branch (not master).
+
+Keys checked free: F8, Alt+P, Alt+C (used now: F2, F3, F5, F6, F7, Ctrl+S, Ctrl+Enter, Alt+I, Alt+O).
+
+## Review
+- New `src/app/dashboard/pos-test/page.tsx`, a copy of the live POS. The diff vs the live page is 171 lines, all listed above; the sale, stock, shift and offline-queue code is unchanged.
+- Pop-up: now asked only AFTER every payment check passes, and only for credit / discount / change of ₱1,000 or more. A "not enough payment" error now shows straight away, with no pop-up first.
+- Salesperson and Category are kept after a sale, both in the normal path and in the "sale went through after an error / queued offline" path. Hold still clears Category (a held sale keeps its own).
+- Alt+P / Alt+C open the lists (Radix Select controlled `open`, checked in the Radix docs); after a pick, focus goes back to the search box. F8 presses the new "Pay F8" button: if Cash is empty it fills in the amount still due (rounded up to the centavo), then selects it. Enter in Cash Amount presses the real Complete Sale button (same checks, repeat guard).
+- "Change: ₱0.00" becomes a red "Short: ₱X" once some payment is entered but not enough. The line uses tabular numbers.
+- Checks: type errors 7 = 7 (same as live), lint errors 94 + 3 warnings = identical rule counts, design detector: only the 2 old 10px labels.
+- Not browser-tested here: local logins are rejected (local DB is a production copy). The owner tests on `/dashboard/pos-test`.
+- The live POS is NOT changed.
+
 # Tablet POS page, without touching the live POS (2026-12-05)
 
 Owner: the live POS must not be put at risk. Build a separate tablet/phone POS page and leave `src/app/dashboard/pos/page.tsx` unchanged.
