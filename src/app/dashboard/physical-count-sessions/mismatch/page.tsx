@@ -63,7 +63,7 @@ export default function CountMismatchReportPage() {
   const [locations, setLocations] = useState<{ id: number; name: string }[]>([])
   const [rows, setRows] = useState<Row[]>([])
   const [loading, setLoading] = useState(true)
-  const [tab, setTab] = useState<(typeof TABS)[number]['key']>('mismatch')
+  const [tab, setTab] = useState<(typeof TABS)[number]['key']>('viber')
   const [emailOpen, setEmailOpen] = useState(false)
   const [emails, setEmails] = useState('')
   const [sending, setSending] = useState(false)
