@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth.simple'
 import { prisma } from '@/lib/prisma.simple'
+import { blockIfCounting } from '@/lib/countInProgress'
 import { PERMISSIONS, getUserAccessibleLocationIds } from '@/lib/rbac'
 import { createAuditLog, AuditAction, EntityType, getIpAddress, getUserAgent } from '@/lib/auditLog'
 import { getCurrentStock, StockTransactionType, updateStock } from '@/lib/stockOperations'
@@ -87,6 +88,9 @@ export async function POST(
         error: 'You cannot approve your own inventory corrections. This requires approval from another user.'
       }, { status: 403 })
     }
+
+    const counting = await blockIfCounting(businessIdNumber, [correction.locationId])
+    if (counting) return counting
 
     const recordedDifference = parseFloat(correction.difference.toString())
     const physicalCount = parseFloat(correction.physicalCount.toString())
