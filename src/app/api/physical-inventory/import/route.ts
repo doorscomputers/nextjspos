@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth.simple'
 import { prisma } from '@/lib/prisma.simple'
+import { blockIfCounting } from '@/lib/countInProgress'
 import { PERMISSIONS, getUserAccessibleLocationIds } from '@/lib/rbac'
 import { createAuditLog, AuditAction, EntityType, getIpAddress, getUserAgent } from '@/lib/auditLog'
 import { updateStock, StockTransactionType } from '@/lib/stockOperations'
@@ -83,6 +84,9 @@ export async function POST(request: NextRequest) {
     if (!location) {
       return NextResponse.json({ error: 'Location not found' }, { status: 404 })
     }
+
+    const counting = await blockIfCounting(businessId, [locId])
+    if (counting) return counting
 
     // Read Excel file
     const arrayBuffer = await file.arrayBuffer()

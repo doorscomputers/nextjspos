@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth.simple'
 import { prisma } from '@/lib/prisma.simple'
+import { blockIfCounting } from '@/lib/countInProgress'
 import { PERMISSIONS, hasPermission } from '@/lib/rbac'
 import { createAuditLog, AuditAction, EntityType, getIpAddress, getUserAgent } from '@/lib/auditLog'
 import { updateStock, StockTransactionType } from '@/lib/stockOperations'
@@ -435,6 +436,10 @@ export async function POST(request: NextRequest) {
         }, { status: 200 })
       }
 
+      // A branch being counted with the mobile app must not have its stock changed (preview warns early too).
+      const counting = await blockIfCounting(businessId, updateItems.map(i => i.locationId))
+      if (counting) return counting
+
       // ===== PREVIEW MODE - Return what would change without applying =====
       if (previewOnly) {
         const locationsAffected = [...new Set([
@@ -615,6 +620,9 @@ export async function POST(request: NextRequest) {
           itemsVerified: result.verifiedResults.length,
           locationsAffected,
           atomicTransaction: true,
+          // Every item whose count MATCHED the system: [locationId, productId, variationId, qty].
+          // Items that changed have their own InventoryCorrection. Read by the Count History report.
+          counted: verifiedItems.map(i => [i.locationId, i.productId, i.variationId, i.currentStock]),
           sampleUpdates: result.updatedResults.slice(0, 5).map(r => ({
             product: r.productName,
             location: r.locationName,

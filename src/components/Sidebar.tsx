@@ -550,6 +550,13 @@ function SidebarComponent({ isOpen }: { isOpen: boolean }) {
           permission: PERMISSIONS.PHYSICAL_COUNT_VIEW,
         },
         {
+          name: "Count History",
+          href: "/dashboard/physical-count-sessions/history",
+          icon: ClipboardDocumentListIcon,
+          key: "physical_count_history",
+          permission: PERMISSIONS.PHYSICAL_COUNT_VIEW,
+        },
+        {
           name: "Admin Physical Inventory",
           href: "/dashboard/admin/physical-inventory-upload",
           icon: DocumentArrowUpIcon,

@@ -1,3 +1,33 @@
+# Count history report + fraud flags (2026-12-11)
+
+Trigger: A4TECH FG1012 KBM COMBO WIRELESS BLACK, Main Warehouse, -1 "Inventory Correction" on Dec 4.
+Findings (live DB, read-only): correction #721 by Jheiron 4:22 PM, reason "beginning_inventory", remarks "office use",
+approved by PCT 4:24 PM. Mobile count session #7 (Main Warehouse) was OPEN since 4:15 PM; the item was counted 4:35 PM = 1 (matched
+only because the system was lowered 13 min before). Same pattern in session #2 (6 corrections by Jheiron while counting).
+No other session has this. Main Warehouse was never counted for this item before (Excel uploads only covered Tuguegarao/Bambang).
+Root cause of "no record": the Excel upload saves NOTHING per item when the count matches (only an audit-log list of product IDs).
+
+- [x] 1. Excel upload: matched items are now saved per item (branch, item, qty) in the upload's audit log (`metadata.counted`).
+      Changed from plan: 0-difference corrections would have added ~900 rows per upload to the Inventory Corrections list.
+- [x] 2. New page "Count History" (own page + sidebar item, not a tab, because it covers more than app counts), same CountGrid
+      (paging, top scrollbar, export). Filters: item name/SKU, date from–to, branch. One row per counted item from:
+      mobile count lines (session #, counted by, counted qty, system qty at count, difference) + Excel upload records + manual corrections.
+      Same permission as the Mismatch Report.
+- [x] 3. Red flag column: "Correction made while a count was open at this branch" (yes/no, highlighted red), plus the remarks and approver.
+- [x] 4. (Owner approved) Block manual Inventory Corrections at a branch while its count session is open — counters fix it in the session instead.
+- [x] 5. Type-check, lint, commit, push.
+
+## Review
+- Count History (`/dashboard/physical-count-sessions/history`): mobile counts + Excel uploads (old matched uploads recovered from
+  the 38 audit logs; qty = stock-history balance at upload time) + manual corrections. Filters: item/SKU, branch, dates.
+  Tab "Red flags" = corrections made or approved while that branch was being counted.
+- Lock (`src/lib/countInProgress.ts`): while a branch has a count open or sent back, create / approve / bulk-approve correction and
+  both Excel imports at that branch return 409 with the reason.
+- Checked against live data (read-only): FG1012 shows 7 records incl. correction #721 flagged "during count #7"; Main Warehouse
+  1 year = 781 rows, 10 red flags (count #2: 6, count #7: 4). All branches 1 year = 4,435 rows in ~0.2 s.
+- Type errors: same as before (old ones only). Lint: same 17 old `any` errors, none in new files.
+- Menu row `physical_count_history` added in the DB for the same 4 roles as the Mismatch Report; setup script updated too.
+
 # Viber summary of count sessions (2026-12-06)
 
 Goal: no more opening each session and copy-pasting. One tab gives ready-to-paste Viber text per count session for the chosen day.

@@ -49,7 +49,18 @@ async function main() {
       order: (sibling?.order ?? 0) + 2,
     },
   })
-  console.log('✅ Menu:', menu.key, mismatchMenu.key)
+  const historyMenu = await prisma.menuPermission.upsert({
+    where: { key: 'physical_count_history' },
+    update: {},
+    create: {
+      key: 'physical_count_history',
+      name: 'Count History',
+      href: '/dashboard/physical-count-sessions/history',
+      parentId: sibling?.parentId ?? null,
+      order: (sibling?.order ?? 0) + 3,
+    },
+  })
+  console.log('✅ Menu:', menu.key, mismatchMenu.key, historyMenu.key)
 
   const approverRoles = await prisma.role.findMany({
     where: { permissions: { some: { permission: { name: 'inventory_correction.approve' } } } },
@@ -64,6 +75,7 @@ async function main() {
       data: approverRoles.flatMap(r => [
         { roleId: r.id, menuPermissionId: menu.id },
         { roleId: r.id, menuPermissionId: mismatchMenu.id },
+        { roleId: r.id, menuPermissionId: historyMenu.id },
       ]),
       skipDuplicates: true,
     })

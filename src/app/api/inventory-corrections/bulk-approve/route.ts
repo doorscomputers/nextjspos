@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth.simple'
 import { prisma } from '@/lib/prisma.simple'
+import { blockIfCounting } from '@/lib/countInProgress'
 import { PERMISSIONS, getUserAccessibleLocationIds } from '@/lib/rbac'
 import { createAuditLog, AuditAction, EntityType, getIpAddress, getUserAgent } from '@/lib/auditLog'
 import { getCurrentStock, StockTransactionType, updateStock } from '@/lib/stockOperations'
@@ -103,6 +104,9 @@ export async function POST(request: NextRequest) {
         { status: 400 },
       )
     }
+
+    const counting = await blockIfCounting(businessIdNumber, approvableCorrections.map((c) => c.locationId))
+    if (counting) return counting
 
     const approvalResults: Array<{ success: boolean; id: number; error?: string }> = []
 

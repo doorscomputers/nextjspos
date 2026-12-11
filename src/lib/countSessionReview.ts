@@ -27,7 +27,7 @@ export type ReviewItem = {
 }
 
 /** Single products use a placeholder variation name; show nothing instead (same rule as the Excel export). */
-const cleanVariation = (name: string) => (name === 'DUMMY' || name === 'Default' ? '' : name)
+export const cleanVariation = (name: string) => (name === 'DUMMY' || name === 'Default' ? '' : name)
 
 type ItemRow = {
   product_id: number
