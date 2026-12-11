@@ -26,8 +26,8 @@ Root cause of "no record": the Excel upload saves NOTHING per item when the coun
 - Checked against live data (read-only): FG1012 shows 7 records incl. correction #721 flagged "during count #7"; Main Warehouse
   1 year = 781 rows, 10 red flags (count #2: 6, count #7: 4). All branches 1 year = 4,435 rows in ~0.2 s.
 - Type errors: same as before (old ones only). Lint: same 17 old `any` errors, none in new files.
-- Setup script adds menu row `physical_count_history` for the same roles as the Mismatch Report. NOT yet in the live DB:
-  add it only after the code is live on master (owner approval needed to push master), else the menu links to a 404.
+- Live: master fd380188 deployed READY on pcinet.shop (sin1), no runtime errors after. Menu row `physical_count_history`
+  (id 231) added after the deploy for the same 4 roles as the Mismatch Report (role ids 1, 8, 14, 94); setup script does the same.
 
 # Viber summary of count sessions (2026-12-06)
 
