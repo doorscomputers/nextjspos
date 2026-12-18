@@ -11,13 +11,19 @@ Findings (live DB, read-only, Main Warehouse = location 1):
 - No journal entries, no serial numbers involved.
 
 Plan (one SQL transaction, all or nothing):
-- [ ] Delete RET-000001 (items cascade)
-- [ ] Delete SR 16, 17 (items cascade) + their 2 stock_transactions + 2 product_history rows
-- [ ] Put stock back: var 728 11 -> 27, var 727 25 -> 41
-- [ ] Undo AP #2 credit: paid 57,056.549 -> 46,672.549, balance 126,177.451 -> 136,561.451 (stays "partial")
-- [ ] Delete payments PAY-202612-0001 and PAY-202612-0002
-- [ ] Change supplier 60 -> 1 (ADECS) on purchase 379, GRN 382, AP #375, and last-supplier on 8 variations
-- [ ] Verify: stock = GRN balances, AP #375 under ADECS ₱43,409.28, nothing left pointing at deleted rows
+- [x] Delete RET-000001 (items cascade)
+- [x] Delete SR 16, 17 (items cascade) + their 2 stock_transactions + 2 product_history rows
+- [x] Put stock back: var 728 11 -> 27, var 727 25 -> 41
+- [x] Undo AP #2 credit: paid 57,056.549 -> 46,672.549, balance 126,177.451 -> 136,561.451 (stays "partial")
+- [x] Delete payments PAY-202612-0001 and PAY-202612-0002
+- [x] Change supplier 60 -> 1 (ADECS) on purchase 379, GRN 382, AP #375, and last-supplier on 8 variations
+- [x] Verify: stock = GRN balances, AP #375 under ADECS ₱43,409.28, nothing left pointing at deleted rows
+
+## Review (done 2026-12-18, owner approved)
+Ran as one guarded DO block (aborts if stock/AP/status differed from what was inspected).
+Verified after: stock 727 = 41, 728 = 27 (matches last ledger balance); SR 16/17, RET-000001, PAY 13/14 gone;
+AP #2 back to 46,672.549 paid / 136,561.451 balance (partial); PO-202612-0007, GRN-202612-0008 and AP #375
+(₱43,409.28) now ADECS; 8 variations last supplier = ADECS. No code changed.
 
 # Count history report + fraud flags (2026-12-11)
 
