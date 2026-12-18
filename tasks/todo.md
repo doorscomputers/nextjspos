@@ -1,3 +1,24 @@
+# Data fix: GRN-202612-0008 wrong supplier BRIDGE -> ADECS (2026-12-18)
+
+Findings (live DB, read-only, Main Warehouse = location 1):
+- GRN-202612-0008 (id 382) / PO-202612-0007 (id 379), supplier BRIDGE (60). Approved 03:24.
+- SR-202612-0001 (id 16) CANON 71S BLACK (var 728) -16 and SR-202612-0002 (id 17) CANON 71S CYAN (var 727) -16, both approved.
+  Stock now 728 = 11, 727 = 25. Before the SRs (= right after GRN): 728 = 27, 727 = 41. No sales/moves since.
+- The SR approval also took ₱10,384 off BRIDGE's OLDEST bill (AP #2, PO-202512-0002), not this GRN's bill,
+  and made 2 "supplier_return_credit" payments: PAY-202612-0001 (₱4,784), PAY-202612-0002 (₱5,600).
+- RET-000001 (purchase return id 1, 8 items, ₱43,409.28) is PENDING: never changed stock or AP. No debit note.
+- GRN also set "last supplier" = BRIDGE on the 8 product variations (644-647, 725-728).
+- No journal entries, no serial numbers involved.
+
+Plan (one SQL transaction, all or nothing):
+- [ ] Delete RET-000001 (items cascade)
+- [ ] Delete SR 16, 17 (items cascade) + their 2 stock_transactions + 2 product_history rows
+- [ ] Put stock back: var 728 11 -> 27, var 727 25 -> 41
+- [ ] Undo AP #2 credit: paid 57,056.549 -> 46,672.549, balance 126,177.451 -> 136,561.451 (stays "partial")
+- [ ] Delete payments PAY-202612-0001 and PAY-202612-0002
+- [ ] Change supplier 60 -> 1 (ADECS) on purchase 379, GRN 382, AP #375, and last-supplier on 8 variations
+- [ ] Verify: stock = GRN balances, AP #375 under ADECS ₱43,409.28, nothing left pointing at deleted rows
+
 # Count history report + fraud flags (2026-12-11)
 
 Trigger: A4TECH FG1012 KBM COMBO WIRELESS BLACK, Main Warehouse, -1 "Inventory Correction" on Dec 4.
